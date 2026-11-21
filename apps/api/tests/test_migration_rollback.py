@@ -80,5 +80,8 @@ def test_rollback_to_0002_clears_the_app_role_default_privilege_and_reapplies(ro
 
     _alembic("upgrade", "head")
     assert _default_acls_for_app_role() == []
-    _alembic("downgrade", "-2")
+    # Down to the point where the registration and security branches split,
+    # then back up: walks every revision of both branches and the merge
+    # revision b7c3e9d1f2a4. (A relative "-2" is ambiguous across a merge.)
+    _alembic("downgrade", "d2b6e8f0a1c3")
     _alembic("upgrade", "head")
