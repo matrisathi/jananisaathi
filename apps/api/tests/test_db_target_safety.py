@@ -297,3 +297,143 @@ def test_every_entry_point_refuses_a_missing_env_before_connecting(entry):
     assert "UnsafeConfigurationError" in output or "ENV must be development or staging" in output, output[-800:]
     for sign in CONNECTION_SIGNS:
         assert sign not in output
+
+
+# --- pre-Week-4 F5: no database-opening script can be added without the guard ---------------
+#
+# ENTRY_POINTS above stays hand-written: each entry needs its own command line
+# for the subprocess tests. What was missing is a check that the list is
+# complete. The scan below finds every runnable module (everything in
+# app/scripts, any module with a `__main__` block, and alembic/env.py), decides
+# from its syntax tree whether it can open a database, and requires that such
+# a module (1) calls the central guard itself and (2) is listed in
+# ENTRY_POINTS, so the subprocess tests above exercise it. It reads source
+# only: nothing is imported or run.
+
+import ast  # noqa: E402
+
+GUARDS = frozenset({"check_entry_point_settings", "check_runtime_settings"})
+# Names whose use means a connection can be opened.
+DB_NAMES = frozenset({"create_engine", "engine_from_config", "create_async_engine", "SessionLocal", "AuditSessionLocal", "TestClient"})
+# Imports that give a module a connection (the API itself, the session
+# factories, or a raw driver).
+DB_IMPORTS = ("app.main", "app.core.db", "psycopg", "psycopg2", "asyncpg")
+
+
+def _names_used(tree: ast.AST) -> set[str]:
+    used: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            used.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            used.add(node.attr)
+        elif isinstance(node, ast.alias):
+            used.add(node.asname or node.name.split(".")[-1])
+    return used
+
+
+def _imports(tree: ast.AST) -> set[str]:
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found.add(node.module)
+    return found
+
+
+def opens_database(source: str) -> bool:
+    tree = ast.parse(source)
+    if _names_used(tree) & DB_NAMES:
+        return True
+    return any(m == p or m.startswith(p + ".") for m in _imports(tree) for p in DB_IMPORTS)
+
+
+def calls_guard(source: str) -> bool:
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            name = fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else None
+            if name in GUARDS:
+                return True
+    return False
+
+
+def _is_main_module(source: str) -> bool:
+    return '__name__ == "__main__"' in source or "__name__ == '__main__'" in source
+
+
+def runnable_modules() -> dict[str, Path]:
+    """Dotted name -> path of every module that can be run on its own."""
+    found: dict[str, Path] = {"alembic": API_ROOT / "alembic" / "env.py"}
+    for path in sorted((API_ROOT / "app").rglob("*.py")):
+        if "__pycache__" in path.parts or path.name == "__init__.py":
+            continue
+        in_scripts = path.parent == API_ROOT / "app" / "scripts"
+        if in_scripts or _is_main_module(path.read_text(encoding="utf-8")):
+            found[".".join(path.relative_to(API_ROOT).with_suffix("").parts)] = path
+    return found
+
+
+def _listed_modules() -> set[str]:
+    listed = set()
+    for args in ENTRY_POINTS.values():
+        if args[:1] == ["-m"]:
+            listed.add("alembic" if args[1] == "alembic" else args[1])
+        elif args[:1] == ["-c"] and args[1].startswith("import "):
+            listed.add(args[1].removeprefix("import ").strip())
+    return listed
+
+
+@pytest.mark.parametrize(
+    "source,db,guarded",
+    [
+        ("from sqlalchemy import create_engine\ne = create_engine('x')\n", True, False),
+        ("from app.core.db import SessionLocal\ndb = SessionLocal()\n", True, False),
+        ("import app.core.db as d\nd.SessionLocal()\n", True, False),
+        ("import psycopg\npsycopg.connect('x')\n", True, False),
+        ("def main():\n    from app.main import app\n", True, False),  # import inside a function counts
+        ("from app.core.startup_checks import check_entry_point_settings\n"
+         "from sqlalchemy import create_engine\ncheck_entry_point_settings(s)\ncreate_engine('x')\n", True, True),
+        ("from app.core import startup_checks\nstartup_checks.check_runtime_settings(s)\nfrom app.core.db import SessionLocal\n", True, True),
+        ("import json\nprint(json.dumps({}))\n", False, False),
+        # Mentioning the guard without calling it does not count.
+        ("from app.core.startup_checks import check_entry_point_settings\nfrom app.core.db import SessionLocal\n", True, False),
+    ],
+)
+def test_the_scan_recognises_database_use_and_the_guard(source, db, guarded):
+    """The detector itself, on synthetic scripts: a new unguarded script of
+    any of these shapes would be caught."""
+    assert opens_database(source) is db
+    assert calls_guard(source) is guarded
+
+
+def test_the_scan_finds_the_known_entry_points():
+    """Sanity: if discovery broke and found nothing, the next test would
+    pass vacuously."""
+    found = runnable_modules()
+    expected = {
+        "alembic",
+        "app.scripts.seed_dev",
+        "app.scripts.seed_registration_demo",
+        "app.scripts.seed_placeholder_template",
+        "app.scripts.setup_messaging_sandbox",
+        "app.scripts.load_approved_content",
+        "app.scripts.messaging_worker",
+    }
+    assert expected <= set(found)
+    assert all(opens_database(found[m].read_text(encoding="utf-8")) for m in expected)
+
+
+def test_every_database_opening_script_calls_the_guard_and_is_listed():
+    listed = _listed_modules()
+    problems = []
+    for module, path in runnable_modules().items():
+        source = path.read_text(encoding="utf-8")
+        if not opens_database(source):
+            continue
+        if not calls_guard(source):
+            problems.append(f"{module}: opens a database but never calls check_entry_point_settings/check_runtime_settings")
+        if module not in listed:
+            problems.append(f"{module}: add it to ENTRY_POINTS so the refusal tests above run it")
+    assert not problems, "\n".join(problems)

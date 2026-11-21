@@ -39,6 +39,7 @@ from app.core.db import get_db
 from app.core.deps import (
     find_active_membership,
     get_current_staff,
+    note_same_organization_denial,
     require_active_facility,
     require_csrf_header,
     require_facility_membership,
@@ -47,6 +48,7 @@ from app.core.deps import (
 from app.domain.dating_math import gestational_age
 from app.domain.permissions import DENIED_MESSAGE, Capability, has_capability
 from app.models.audit import AuditOutcome
+from app.models.facility import Facility
 from app.models.dating import DatingPrecision, DatingState, EpisodeDating
 from app.models.identity import ContactMethod, ContactType, Person
 from app.models.pregnancy import DatingSource, PregnancyEpisode, PregnancyEpisodeStatus
@@ -148,7 +150,10 @@ ASSIGNABLE_ROLES: dict[str, tuple[StaffRole, ...]] = {
 
 
 def _assignment_ids(db: Session, body: AssignmentIn, facility_id: uuid.UUID) -> dict[str, uuid.UUID | None]:
-    """Each assigned person must work at the facility in a fitting role."""
+    """Each assigned person must be an active account that works at the
+    facility (live membership) in a fitting role. A disabled account is
+    refused like any other unsuitable choice (pre-Week-4 F3): the message
+    does not say why, so it does not disclose the account's state."""
     out: dict[str, uuid.UUID | None] = {}
     for field, roles in ASSIGNABLE_ROLES.items():
         raw = getattr(body, field)
@@ -156,7 +161,8 @@ def _assignment_ids(db: Session, body: AssignmentIn, facility_id: uuid.UUID) -> 
             out[field] = None
             continue
         staff_id = _id(raw)
-        membership = find_active_membership(db, staff_id, facility_id)
+        member = db.get(StaffUser, staff_id)
+        membership = find_active_membership(db, staff_id, facility_id) if member is not None and member.active else None
         if membership is None or membership.role not in roles:
             label = field.removesuffix("_staff_user_id").replace("_", " ")
             raise HTTPException(
@@ -846,13 +852,35 @@ def _draft_out(d: RegistrationDraft) -> DraftOut:
     )
 
 
-def _my_draft(db: Session, staff: StaffUser, draft_id: str) -> RegistrationDraft:
+def _draft_audit(staff: StaffUser, action: str, draft_id: object, outcome: AuditOutcome = AuditOutcome.SUCCESS, **meta: object) -> None:
+    """Draft events (pre-Week-4 F2). Drafts hold unsaved identity and
+    clinical answers, so the audit records who touched which draft and
+    when: never the label, the answers or anything else from the draft."""
+    _audit(staff, action, "RegistrationDraft", draft_id, outcome, **meta)
+
+
+def _my_draft(db: Session, staff: StaffUser, draft_id: str, action: str) -> tuple[RegistrationDraft, list[str]]:
+    """An open draft of the caller's own, at a facility where they still
+    work. Anything else is 404 (no existence leak) and audited as denied.
+    The scope comes from the draft's facility on the server, never from
+    the request: refusals inside the draft's own organisation are scoped to
+    it, refusals from another organisation stay unscoped (existing policy).
+    """
     draft = db.get(RegistrationDraft, _id(draft_id))
-    if draft is None or draft.created_by_staff_user_id != staff.id or draft.status is not DraftStatus.OPEN:
+    if draft is None or draft.status is not DraftStatus.OPEN:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
-    if find_active_membership(db, staff.id, draft.facility_id) is None:
+    if draft.created_by_staff_user_id != staff.id:
+        facility = db.get(Facility, draft.facility_id)
+        if facility is not None:
+            note_same_organization_denial(db, staff, facility.organization_id, facility.id)
+        _draft_audit(staff, action, draft.id, AuditOutcome.DENIED, reason="not_author")
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
-    return draft
+    try:
+        require_facility_membership(db, staff, draft.facility_id)
+    except HTTPException:
+        _draft_audit(staff, action, draft.id, AuditOutcome.DENIED, reason="not_authorized")
+        raise
+    return draft, roles_at_facility(db, staff, draft.facility_id)
 
 
 @router.get("/registration-drafts", response_model=list[DraftListItem])
@@ -860,7 +888,11 @@ def list_drafts(
     facility_id: str = Query(...), db: Session = Depends(get_db), staff: StaffUser = Depends(get_current_staff)
 ) -> list[DraftListItem]:
     fid = _id(facility_id)
-    require_facility_membership(db, staff, fid)
+    try:
+        require_facility_membership(db, staff, fid)
+    except HTTPException:
+        _draft_audit(staff, "registration.draft_list", None, AuditOutcome.DENIED, reason="not_authorized")
+        raise
     rows = db.execute(
         select(RegistrationDraft)
         .where(
@@ -870,6 +902,7 @@ def list_drafts(
         )
         .order_by(RegistrationDraft.updated_at.desc())
     ).scalars().all()
+    _draft_audit(staff, "registration.draft_list", None, count=len(rows))
     return [
         DraftListItem(id=str(d.id), facility_id=str(d.facility_id), label=d.label, current_step=d.current_step, updated_at=d.updated_at)
         for d in rows
@@ -897,32 +930,43 @@ def create_draft(body: DraftIn, db: Session = Depends(get_db), staff: StaffUser 
     )
     db.add(draft)
     _commit(db)
-    _audit(staff, "registration.draft_save", "RegistrationDraft", draft.id)
+    _draft_audit(staff, "registration.draft_save", draft.id)
     return _draft_out(draft)
 
 
 @router.get("/registration-drafts/{draft_id}", response_model=DraftOut)
 def get_draft(draft_id: str, db: Session = Depends(get_db), staff: StaffUser = Depends(get_current_staff)) -> DraftOut:
-    return _draft_out(_my_draft(db, staff, draft_id))
+    action = "registration.draft_read"
+    draft, _roles = _my_draft(db, staff, draft_id, action)
+    _draft_audit(staff, action, draft.id)
+    return _draft_out(draft)
 
 
 @router.put("/registration-drafts/{draft_id}", response_model=DraftOut, dependencies=[Depends(require_csrf_header)])
 def update_draft(
     draft_id: str, body: DraftUpdateIn, db: Session = Depends(get_db), staff: StaffUser = Depends(get_current_staff)
 ) -> DraftOut:
-    draft = _my_draft(db, staff, draft_id)
+    action = "registration.draft_update"
+    draft, roles = _my_draft(db, staff, draft_id, action)
+    # Saving registration answers needs the same capability as starting the
+    # draft: a role removed since then stops further saves.
+    if not has_capability(roles, Capability.REGISTER_MOTHER):
+        _draft_audit(staff, action, draft.id, AuditOutcome.DENIED, reason="missing_register_mother")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=DENIED_MESSAGE[Capability.REGISTER_MOTHER])
     if body.expected_version != draft.version:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=STALE)
     _draft_size_ok(body.data)
     draft.label, draft.current_step, draft.data = body.label, body.current_step, body.data
     _commit(db)
+    _draft_audit(staff, action, draft.id)
     return _draft_out(draft)
 
 
 @router.post("/registration-drafts/{draft_id}/discard", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_csrf_header)])
 def discard_draft(draft_id: str, db: Session = Depends(get_db), staff: StaffUser = Depends(get_current_staff)) -> None:
-    draft = _my_draft(db, staff, draft_id)
+    action = "registration.draft_discard"
+    draft, _roles = _my_draft(db, staff, draft_id, action)
     draft.status, draft.data = DraftStatus.DISCARDED, {}
     _commit(db)
-    _audit(staff, "registration.draft_discard", "RegistrationDraft", draft.id)
+    _draft_audit(staff, action, draft.id)
 

@@ -71,10 +71,13 @@ def test_extra_sensitive_fields_in_the_body_are_not_echoed():
     assert SECRET_PW not in r.text and SECRET_TOKEN not in r.text
 
 
-def test_non_sensitive_input_is_still_echoed_for_useful_feedback():
+def test_non_sensitive_errors_stay_useful_without_echoing_the_input():
+    """Pre-Week-4 F4: no submitted value is echoed any more (patient data has
+    no reliable naming pattern); the location, type and explanation remain."""
     r = _client().post(LOGIN, json={"username": 12345, "password": SECRET_PW}, headers=CSRF)
     (error,) = _detail(r)
-    assert error["loc"] == ["body", "username"] and error["input"] == 12345
+    assert error["loc"] == ["body", "username"] and error["type"] == "string_type" and error["msg"]
+    assert error["input"] == REDACTED
     assert SECRET_PW not in r.text
 
 
@@ -134,13 +137,13 @@ def test_short_admin_password_keeps_the_constraint_but_not_the_value():
     assert "short-pw-1" not in json.dumps(error, default=str)
 
 
-def test_invalid_role_keeps_its_input_and_expected_values():
+def test_invalid_role_keeps_its_expected_values_but_not_its_input():
     exc = _request_validation_error(
         StaffCreate,
         {"organization_id": "o", "username": "abc", "full_name": "x", "password": SECRET_PW, "role": "NOT_A_ROLE"},
     )
     (error,) = sanitize_errors(exc.errors())
-    assert error["loc"] == ("body", "role") and error["input"] == "NOT_A_ROLE"
+    assert error["loc"] == ("body", "role") and error["input"] == REDACTED
     assert "expected" in error["ctx"]
     assert SECRET_PW not in json.dumps(sanitize_errors(exc.errors()), default=str)
 

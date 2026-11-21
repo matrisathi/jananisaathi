@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI
-from fastapi.exceptions import RequestValidationError
+from fastapi.exceptions import RequestValidationError, ResponseValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from app.api.routers import (
     admin,
@@ -22,7 +23,7 @@ from app.api.routers import (
 )
 from app.core.config import settings
 from app.core.startup_checks import check_runtime_settings
-from app.core.validation_errors import request_validation_exception_handler
+from app.core.validation_errors import internal_validation_exception_handler, request_validation_exception_handler
 from app.services.audit_service import AuditScopeMiddleware
 
 # Outside development, refuse to start with committed defaults (JWT secret,
@@ -31,9 +32,12 @@ check_runtime_settings(settings)
 
 app = FastAPI(title="MatriSathi API")
 
-# F11 (final closure): 422 responses never echo passwords, tokens or other
-# secrets, including inside a whole-body `input` (app/core/validation_errors.py).
+# F11 / pre-Week-4 F4: 422 responses never echo submitted values (secrets or
+# patient data), and other validation failures are logged without values
+# (app/core/validation_errors.py).
 app.add_exception_handler(RequestValidationError, request_validation_exception_handler)  # type: ignore[arg-type]
+app.add_exception_handler(ResponseValidationError, internal_validation_exception_handler)
+app.add_exception_handler(ValidationError, internal_validation_exception_handler)
 
 # SECURITY-02: each request starts with an empty audit scope (organisation
 # isolation of the audit view must never depend on the caller's context).
