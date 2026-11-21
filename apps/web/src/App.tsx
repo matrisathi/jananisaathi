@@ -25,7 +25,7 @@ const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.L
 const Inbox = lazy(() => import("./pages/Inbox").then((m) => ({ default: m.Inbox })));
 const InboxItemPage = lazy(() => import("./pages/InboxItem").then((m) => ({ default: m.InboxItemPage })));
 const Children = lazy(() => import("./pages/preview/Children").then((m) => ({ default: m.Children })));
-const Insights = lazy(() => import("./pages/preview/Insights").then((m) => ({ default: m.Insights })));
+const Insights = lazy(() => import("./pages/Insights").then((m) => ({ default: m.Insights })));
 const Admin = lazy(() => import("./pages/admin/Admin").then((m) => ({ default: m.Admin })));
 const Workload = lazy(() => import("./pages/Workload").then((m) => ({ default: m.Workload })));
 

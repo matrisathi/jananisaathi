@@ -1062,3 +1062,22 @@ export const inboxApi = {
   close: (itemId: string, body: { expected_version: number; outcome: InboxOutcome; note: string | null }) =>
     post<InboxItem>(`/inbox/${itemId}/close`, body),
 };
+
+export interface Trends {
+  week_starts: string[];
+  registrations: number[];
+  visits_attended: number[];
+  visits_missed: number[];
+  referrals_by_status: Record<string, number>;
+  tiles: {
+    active_pregnancies: number;
+    visits_this_month: number;
+    reports_awaiting_review: number;
+    follow_ups_closed: number;
+    follow_ups_closed_on_time: number;
+  };
+}
+
+export const trendsApi = {
+  get: () => request<Trends>("/overview/trends"),
+};
