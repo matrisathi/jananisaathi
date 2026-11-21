@@ -1,12 +1,15 @@
 import { Search, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { GuidePanel } from "../components/GuidePanel";
 import { PageHeader } from "../components/PageHeader";
 import { cn } from "../lib/utils";
 import { FindMother } from "./FindMother";
-import { RegisterNewMother } from "./RegisterNewMother";
+import { CardSkeleton } from "../components/ui/kit";
+
+// Loaded on first use: staff who only search do not download the wizard.
+const RegistrationWizard = lazy(() => import("./RegistrationWizard").then((m) => ({ default: m.RegistrationWizard })));
 
 type Mode = "find" | "register";
 
@@ -54,7 +57,9 @@ export function MotherRegister() {
             {mode === "find" ? (
               <FindMother onEpisodeCreated={openEpisode} />
             ) : (
-              <RegisterNewMother onEpisodeCreated={openEpisode} />
+              <Suspense fallback={<CardSkeleton lines={8} />}>
+                <RegistrationWizard onOpenEpisode={openEpisode} />
+              </Suspense>
             )}
           </div>
         </div>
