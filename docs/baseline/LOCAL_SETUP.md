@@ -81,7 +81,7 @@ platform binary comes from the optional dependency `@esbuild/win32-x64`.
 cd apps/api
 uv run alembic upgrade head              # 4 revisions → head 67ca239c7fe7; also creates matrisathi_app role
 uv run alembic check                     # expect: "No new upgrade operations detected."
-uv run python -m app.scripts.seed_dev    # synthetic org/facility + login 'coordinator1' (password printed; dev-only)
+uv run python -m app.scripts.seed_dev    # synthetic org/facility + login 'coordinator1'; password = your SEED_PASSWORD env var (12+ chars; never printed)
 ```
 The seed is idempotent: a second run prints "Already seeded".
 

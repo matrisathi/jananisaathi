@@ -9,7 +9,10 @@ class Settings(BaseSettings):
     # in the traceback) every time someone adds one.
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    env: str = "development"
+    # No default (SECURITY-03): a missing ENV must never mean "development".
+    # app.core.startup_checks refuses to start unless it is development,
+    # staging or production; everything else treats "" as not-development.
+    env: str = ""
 
     # Two distinct DB credentials: migrator owns/alters schema, app is restricted
     # (requirement: separate migration-owner and restricted application DB roles).

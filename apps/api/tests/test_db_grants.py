@@ -68,6 +68,8 @@ EXPECTED: dict[str, set[str]] = {
     "lab_test": NO_DELETE,
     "care_assignment": NO_DELETE,
     "registration_draft": NO_DELETE,  # content cleared on completion, row kept
+    # RELIABILITY-01: held delivery callbacks are deleted once applied or expired
+    "pending_delivery_status": RW,
 }
 
 

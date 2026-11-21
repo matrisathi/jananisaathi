@@ -157,3 +157,8 @@ def downgrade() -> None:
     op.drop_table('login_attempt')
     op.drop_table('audit_event')
     # ### end Alembic commands ###
+    # DATABASE-01: the enum types created implicitly by upgrade() outlive their
+    # tables; left behind, re-running upgrade() fails ("type ... already
+    # exists"). Drop exactly these, by name, now that nothing uses them.
+    for enum_name in ('pregnancy_episode_status', 'dating_source', 'contact_type', 'staff_role', 'audit_outcome'):
+        op.execute(f'DROP TYPE IF EXISTS {enum_name}')

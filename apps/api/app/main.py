@@ -1,4 +1,5 @@
 from fastapi import APIRouter, FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routers import (
@@ -21,12 +22,22 @@ from app.api.routers import (
 )
 from app.core.config import settings
 from app.core.startup_checks import check_runtime_settings
+from app.core.validation_errors import request_validation_exception_handler
+from app.services.audit_service import AuditScopeMiddleware
 
 # Outside development, refuse to start with committed defaults (JWT secret,
 # migrator credentials in the API process, insecure cookies).
 check_runtime_settings(settings)
 
 app = FastAPI(title="MatriSathi API")
+
+# F11 (final closure): 422 responses never echo passwords, tokens or other
+# secrets, including inside a whole-body `input` (app/core/validation_errors.py).
+app.add_exception_handler(RequestValidationError, request_validation_exception_handler)  # type: ignore[arg-type]
+
+# SECURITY-02: each request starts with an empty audit scope (organisation
+# isolation of the audit view must never depend on the caller's context).
+app.add_middleware(AuditScopeMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

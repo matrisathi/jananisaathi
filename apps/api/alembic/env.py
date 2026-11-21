@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
+from app.core.startup_checks import check_entry_point_settings
 from app.models import Base  # noqa: F401  (registers all models on Base.metadata)
 
 # Settings() above already reads .env for the typed config fields; this also
@@ -12,6 +13,12 @@ from app.models import Base  # noqa: F401  (registers all models on Base.metadat
 # untyped one directly (e.g. MATRISATHI_APP_DB_PASSWORD in 0002_*.py) without
 # every one-off migration setting needing its own Settings field.
 load_dotenv()
+
+# SECURITY-03 (C1): ENV must be explicit, and in development the migrator
+# URL, the app URL and the libpq environment (including anything .env just
+# added) must point provably at this machine. Runs before any engine or
+# connection exists, for online and offline (--sql) modes alike.
+check_entry_point_settings(settings)
 
 config = context.config
 

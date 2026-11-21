@@ -83,8 +83,15 @@ def test_staging_refuses_insecure_cookies():
 # --- Seed script ---------------------------------------------------------
 
 
-def test_seed_uses_committed_password_only_in_development():
-    assert resolve_seed_password("development", {}) == DEV_PASSWORD
+@pytest.mark.parametrize("env", ["development", "staging", "production", ""])
+@pytest.mark.parametrize("environ", [{}, {"SEED_PASSWORD": DEV_PASSWORD}, {"SEED_PASSWORD": "short"}])
+def test_seed_never_uses_a_committed_or_missing_password_in_any_environment(env, environ):
+    """Second remediation (C1/C2): development used to fall back to the
+    committed password, and printed it. Now every environment needs
+    SEED_PASSWORD, and the formerly committed value is refused."""
+    with pytest.raises(UnsafeSeedError) as err:
+        resolve_seed_password(env, environ)
+    assert DEV_PASSWORD not in str(err.value)
 
 
 @pytest.mark.parametrize("environ", [{}, {"SEED_PASSWORD": DEV_PASSWORD}, {"SEED_PASSWORD": "short"}])

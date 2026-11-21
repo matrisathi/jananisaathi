@@ -154,7 +154,7 @@ Settings are listed **by name only**; values go in the host's environment settin
 |---|---|---|
 | API refuses to start outside development with the default/short `JWT_SECRET`, migrator credentials present, or `COOKIE_SECURE=false` | `apps/api/app/core/startup_checks.py` | `tests/test_staging_safety.py` |
 | Migration refuses a missing/default/short/unsafe app-role password outside development | `apps/api/alembic/versions/0002_app_role_grants.py` | `tests/test_staging_safety.py` |
-| Seed refuses the committed password outside development and never prints it | `apps/api/app/scripts/seed_dev.py` | `tests/test_staging_safety.py` |
+| Seed refuses the committed password in every environment (SEED_PASSWORD required) and never prints it | `apps/api/app/scripts/seed_dev.py` | `tests/test_staging_safety.py` |
 | App role cannot run DDL | database grants | `test_app_db_role_cannot_run_ddl` |
 | Messaging enabled without its three secrets, or placeholder templates allowed in production | `apps/api/app/core/startup_checks.py` | `tests/test_messaging_config.py` |
 | Webhook rejects unsigned or wrongly signed posts | `apps/api/app/api/routers/webhooks.py` | `test_unsigned_or_wrongly_signed_webhooks_are_rejected_and_store_nothing` |

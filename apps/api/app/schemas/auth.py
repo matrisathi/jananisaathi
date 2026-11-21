@@ -1,9 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class LoginRequest(BaseModel):
     username: str
-    password: str
+    password: str = Field(repr=False)  # F11: never in a model repr (logs, tracebacks)
 
 
 class MembershipOut(BaseModel):

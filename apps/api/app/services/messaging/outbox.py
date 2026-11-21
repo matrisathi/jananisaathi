@@ -21,7 +21,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
 
-from sqlalchemy import Select, or_, select
+from sqlalchemy import Select, delete, func, or_, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
@@ -37,6 +38,7 @@ from app.models.messaging import (
     OutboxKind,
     OutboxMessage,
     OutboxStatus,
+    PendingDeliveryStatus,
 )
 from app.models.pregnancy import PregnancyEpisode, PregnancyEpisodeStatus
 from app.models.staff import StaffUser
@@ -310,6 +312,7 @@ def claim(session_factory: sessionmaker, worker_id: str, now: datetime, limit: i
     """Takes up to `limit` due messages for this worker. Also turns rows left
     in SENDING by a worker that stopped into UNKNOWN (never resent)."""
     with session_factory() as db:
+        purge_stale_pending(db, now)
         stuck = db.execute(
             select(OutboxMessage)
             .where(OutboxMessage.status == OutboxStatus.SENDING, OutboxMessage.lease_until < now)
@@ -414,9 +417,8 @@ def process(
         row.lease_until = None
         row.last_error = reason
         if outcome is OutboxStatus.SUBMITTED:
-            row.status = OutboxStatus.SUBMITTED
-            row.provider_message_id = provider_id
-            row.submitted_at = now_utc()
+            assert provider_id is not None
+            record_submission(db, row, provider_id)
         elif outcome is OutboxStatus.QUEUED and attempts < settings.messaging_max_attempts:
             row.status = OutboxStatus.QUEUED
             row.status_reason = "RETRYING"
@@ -461,23 +463,33 @@ _RANK = {
 }
 
 
-def apply_status(db: Session, provider_message_id: str, status: str, at: datetime) -> OutboxMessage | None:
-    """Applies a provider status callback. States only move forward; a
-    'failed' report always wins and creates the call-instead task."""
-    msg = db.execute(
-        select(OutboxMessage).where(OutboxMessage.provider_message_id == provider_message_id).with_for_update()
-    ).scalar_one_or_none()
-    if msg is None:
-        return None
+# Callbacks that arrive before the worker has stored the provider's message ID
+# wait at most this long for it; after that they cannot match anything.
+PENDING_STATUS_TTL = timedelta(days=7)
+DELIVERY_STATUSES = ("sent", "delivered", "read", "failed")
+_ADVISORY_LOCK_NAMESPACE = 0x4D53  # "MS": delivery-callback ↔ worker serialisation
+
+
+def lock_provider_message_id(db: Session, provider_message_id: str) -> None:
+    """Transaction-scoped lock on one provider message ID. Taken by the
+    webhook before it looks the ID up and by the worker before it stores it."""
+    db.execute(
+        select(func.pg_advisory_xact_lock(_ADVISORY_LOCK_NAMESPACE, func.hashtext(provider_message_id)))
+    )
+
+
+def _transition(db: Session, msg: OutboxMessage, status: str, at: datetime) -> None:
+    """States only move forward; a 'failed' report always wins and creates
+    the call-instead task."""
     if status == "failed":
         msg.status = OutboxStatus.FAILED
         msg.status_reason = "PROVIDER_REPORTED_FAILED"
         msg.failed_at = at
         ensure_call_task(db, msg, at)
-        return msg
+        return
     target = {"sent": OutboxStatus.SUBMITTED, "delivered": OutboxStatus.DELIVERED, "read": OutboxStatus.READ}.get(status)
     if target is None or msg.status not in _RANK:
-        return msg
+        return
     if _RANK[target] > _RANK[msg.status]:
         msg.status = target
     if target is OutboxStatus.DELIVERED and msg.delivered_at is None:
@@ -485,7 +497,89 @@ def apply_status(db: Session, provider_message_id: str, status: str, at: datetim
     if target is OutboxStatus.READ:
         msg.read_at = msg.read_at or at
         msg.delivered_at = msg.delivered_at or at
+
+
+def apply_status(
+    db: Session,
+    provider_message_id: str,
+    status: str,
+    at: datetime,
+    channel_id: uuid.UUID | None = None,
+) -> OutboxMessage | None:
+    """Applies a provider status callback.
+
+    With `channel_id` (the webhook always passes it) only a message sent on
+    that channel can match, so one organisation's channel can never change
+    another's message. If no message has this ID yet, because the callback
+    beat the worker's commit, the callback is kept as pending and applied
+    when the worker stores the ID (see reconcile_pending). Returns the
+    message, or None when nothing matched yet or the input is invalid."""
+    if status not in DELIVERY_STATUSES or not provider_message_id or len(provider_message_id) > 128:
+        return None
+    lock_provider_message_id(db, provider_message_id)
+    query = select(OutboxMessage).where(OutboxMessage.provider_message_id == provider_message_id)
+    if channel_id is not None:
+        query = query.where(OutboxMessage.channel_id == channel_id)
+    msg = db.execute(query.with_for_update()).scalar_one_or_none()
+    if msg is None:
+        if channel_id is not None:
+            db.execute(
+                pg_insert(PendingDeliveryStatus)
+                .values(
+                    id=uuid.uuid4(),
+                    channel_id=channel_id,
+                    provider_message_id=provider_message_id,
+                    status=status,
+                    occurred_at=at,
+                )
+                .on_conflict_do_nothing(constraint="uq_pending_delivery_status_channel_pid_status")
+            )
+            log.info("delivery status held until the message is recorded")
+        return None
+    _transition(db, msg, status, at)
     return msg
+
+
+def record_submission(db: Session, row: OutboxMessage, provider_message_id: str) -> int:
+    """Worker step 3 for an accepted send: store the provider's message ID and
+    apply any callbacks held for it, in the caller's transaction (the caller
+    commits). Takes the same lock as a delivery callback for this ID, so a
+    callback is either seen here as pending or finds this row once it is
+    committed; it can never fall between the two (RELIABILITY-01). Returns
+    how many held callbacks were applied."""
+    lock_provider_message_id(db, provider_message_id)
+    row.status = OutboxStatus.SUBMITTED
+    row.provider_message_id = provider_message_id
+    row.submitted_at = now_utc()
+    return reconcile_pending(db, row)
+
+
+def reconcile_pending(db: Session, msg: OutboxMessage) -> int:
+    """Applies, then deletes, callbacks held for this message's provider ID
+    on its own channel. Callers hold lock_provider_message_id. Returns how
+    many were applied."""
+    if msg.provider_message_id is None:
+        return 0
+    pending = db.execute(
+        select(PendingDeliveryStatus)
+        .where(
+            PendingDeliveryStatus.channel_id == msg.channel_id,
+            PendingDeliveryStatus.provider_message_id == msg.provider_message_id,
+        )
+        .order_by(PendingDeliveryStatus.occurred_at, PendingDeliveryStatus.received_at)
+    ).scalars().all()
+    for p in pending:
+        _transition(db, msg, p.status, p.occurred_at)
+        db.delete(p)
+    return len(pending)
+
+
+def purge_stale_pending(db: Session, now: datetime) -> int:
+    """Deletes held callbacks that never matched a message (bounded storage)."""
+    result = db.execute(
+        delete(PendingDeliveryStatus).where(PendingDeliveryStatus.received_at < now - PENDING_STATUS_TTL)
+    )
+    return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
 NEEDS_FOLLOW_UP = (OutboxStatus.FAILED, OutboxStatus.UNKNOWN, OutboxStatus.BLOCKED)

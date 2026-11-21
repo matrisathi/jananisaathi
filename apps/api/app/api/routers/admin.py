@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -18,7 +18,6 @@ from app.core.deps import find_active_membership, get_current_staff, require_csr
 from app.core.security import hash_password
 from app.models.audit import AuditEvent, AuditOutcome
 from app.models.facility import Facility
-from app.models.organization import OrganizationAdmin
 from app.models.staff import StaffMembership, StaffUser
 from app.schemas.admin import (
     AuditEventOut,
@@ -77,6 +76,35 @@ def _facility_in_org(db: Session, staff: StaffUser, facility_id: str) -> Facilit
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
     require_org_admin(db, staff, facility.organization_id)
     return facility
+
+
+SELF_GRANT_MESSAGE = (
+    "You cannot give yourself access or change your own role. "
+    "Ask another administrator of this organisation."
+)
+
+
+def _refuse_own_access_change(
+    staff: StaffUser, target_staff_user_id: uuid.UUID, action: str, facility: Facility
+) -> None:
+    """F004: organisation-admin authority never gives record access. A
+    facility membership does, so an administrator may not create or widen
+    their own membership through the admin API, whatever the organisation.
+    Ending their own membership is still allowed (it only removes access).
+    The refusal is audited and enforced here on the server, not in the UI."""
+    if target_staff_user_id != staff.id:
+        return
+    audit_service.record_event(
+        actor_staff_user_id=staff.id,
+        action=action,
+        entity_type="StaffMembership",
+        entity_id=None,
+        outcome=AuditOutcome.DENIED,
+        metadata={"reason": "self_grant", "facility_id": str(facility.id)},
+        organization_id=facility.organization_id,
+        facility_id=facility.id,
+    )
+    raise HTTPException(status.HTTP_403_FORBIDDEN, detail=SELF_GRANT_MESSAGE)
 
 
 def _grant(db: Session, staff_user_id: uuid.UUID, facility: Facility, role: object) -> StaffMembership:
@@ -230,6 +258,9 @@ def grant_membership(
     target = db.get(StaffUser, _id(body.staff_user_id))
     if target is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
+    _refuse_own_access_change(staff, target.id, "grant", facility)
+    if not target.active:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="This account is disabled.")
 
     membership = _grant(db, target.id, facility, body.role)
     db.commit()
@@ -252,6 +283,12 @@ def change_role(
     old = db.get(StaffMembership, _id(membership_id))
     if old is None or old.facility_id != facility.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
+    _refuse_own_access_change(staff, old.staff_user_id, "change_role", facility)
+    # A role change creates a new membership: refused for a disabled account,
+    # consistent with grant_membership (second remediation, §4).
+    target = db.get(StaffUser, old.staff_user_id)
+    if target is None or not target.active:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="This account is disabled.")
     if not old.active or old.revoked_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="This membership has already ended.")
     if old.role == body.role:
@@ -302,20 +339,23 @@ def organization_audit(
     db: Session = Depends(get_db),
     staff: StaffUser = Depends(get_current_staff),
 ) -> AuditPage:
-    """Who did what, when, and whether it was allowed, for actions taken by
-    people who work (or worked) in this organisation or administer it.
-    Newest first; page with `before` = the last event's time."""
+    """Who did what, when, and whether it was allowed, for actions taken
+    under this organisation's authority. Newest first; page with `before` =
+    the last event's time.
+
+    Isolation is by the event's own organisation (recorded from the access
+    check the action passed), never by who the actor is: the same person may
+    work for several organisations, and their actions elsewhere are not this
+    organisation's to see. Events with no organisation are never shown. Every
+    filter below only narrows this set, so no filter, page or count can
+    reach another organisation's events."""
     org_id = _id(organization_id)
     require_org_admin(db, staff, org_id)
 
-    members = select(StaffMembership.staff_user_id).join(Facility, Facility.id == StaffMembership.facility_id).where(
-        Facility.organization_id == org_id
-    )
-    admins = select(OrganizationAdmin.staff_user_id).where(OrganizationAdmin.organization_id == org_id)
     query = (
         select(AuditEvent, StaffUser)
         .join(StaffUser, StaffUser.id == AuditEvent.actor_staff_user_id)
-        .where(or_(AuditEvent.actor_staff_user_id.in_(members), AuditEvent.actor_staff_user_id.in_(admins)))
+        .where(AuditEvent.organization_id == org_id)
     )
     if before is not None:
         query = query.where(AuditEvent.occurred_at < before)

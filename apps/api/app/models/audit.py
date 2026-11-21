@@ -25,8 +25,11 @@ class AuditEvent(Base):
     """
 
     __tablename__ = "audit_event"
-    # The audit view (F037) lists one organisation's events newest first, by actor.
-    __table_args__ = (Index("ix_audit_event_actor_occurred", "actor_staff_user_id", "occurred_at"),)
+    # The audit view (F037) lists one organisation's events newest first.
+    __table_args__ = (
+        Index("ix_audit_event_actor_occurred", "actor_staff_user_id", "occurred_at"),
+        Index("ix_audit_event_org_occurred", "organization_id", "occurred_at"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     actor_staff_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
@@ -36,3 +39,10 @@ class AuditEvent(Base):
     outcome: Mapped[AuditOutcome] = mapped_column(Enum(AuditOutcome, name="audit_outcome"), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     metadata_json: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+    # The organisation / facility whose authority the action was taken under
+    # (set from the request's passed access checks; see audit_service). NULL
+    # means unscoped or ambiguous: such events never appear in any
+    # organisation's audit view. No foreign keys, so the append-only audit
+    # row never depends on another table's lifecycle.
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    facility_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
