@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, Index, text
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -59,3 +59,14 @@ class PregnancyEpisode(Base, TimestampMixin):
         UUID(as_uuid=True), ForeignKey("staff_user.id"), nullable=False
     )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Pregnancy details captured at registration (redesign). NULL on episodes
+    # opened before it; required for new registrations by the API.
+    pregnancy_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    confirmation_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    confirmation_source: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    pregnancy_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    fetus_count: Mapped[int | None] = mapped_column(nullable=True)
+    previously_registered: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    registration_source: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    registration_source_other: Mapped[str | None] = mapped_column(String(200), nullable=True)

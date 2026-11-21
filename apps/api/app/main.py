@@ -15,6 +15,7 @@ from app.api.routers import (
     pregnancies,
     public,
     records,
+    registration,
     webhooks,
     work,
 )
@@ -48,6 +49,7 @@ api_v1.include_router(overview.router)
 api_v1.include_router(caregivers.router)
 api_v1.include_router(work.router)
 api_v1.include_router(public.router)
+api_v1.include_router(registration.router)
 api_v1.include_router(messaging.router)
 api_v1.include_router(inbox.router)
 api_v1.include_router(webhooks.router)

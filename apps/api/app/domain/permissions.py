@@ -27,6 +27,10 @@ class Capability(str, enum.Enum):
     RECORD_CLINICAL_FINDING = "RECORD_CLINICAL_FINDING"  # clinician-entered finding (F012)
     CREATE_REFERRAL = "CREATE_REFERRAL"  # destination and urgency (F011)
     CHOOSE_REFERRAL_SITE = "CHOOSE_REFERRAL_SITE"  # referral site on the birth plan (F013)
+    SET_RISK_STATUS = "SET_RISK_STATUS"  # a doctor's recorded risk status; never computed (registration)
+    # --- clinical care (doctor, nurse, ANM; decided 15 Nov 2026) ---
+    RECORD_INITIAL_ASSESSMENT = "RECORD_INITIAL_ASSESSMENT"  # vitals, exam, tests, lifestyle at registration
+    VIEW_SENSITIVE_RESULTS = "VIEW_SENSITIVE_RESULTS"  # HIV, syphilis, hepatitis B results; lifestyle
     # --- everyday work ---
     REGISTER_MOTHER = "REGISTER_MOTHER"  # register a person, open an episode (F002)
     VIEW_REPORTED_HISTORY = "VIEW_REPORTED_HISTORY"  # reported history and allergies (M008 Q12)
@@ -49,17 +53,21 @@ CLINICAL: frozenset[Capability] = frozenset(
         Capability.RECORD_CLINICAL_FINDING,
         Capability.CREATE_REFERRAL,
         Capability.CHOOSE_REFERRAL_SITE,
+        Capability.SET_RISK_STATUS,
     }
 )
+CLINICAL_CARE: frozenset[Capability] = frozenset(
+    {Capability.RECORD_INITIAL_ASSESSMENT, Capability.VIEW_SENSITIVE_RESULTS}
+)
 COORDINATION: frozenset[Capability] = frozenset({Capability.TRIAGE_UNLINKED_INBOX})
-EVERYDAY: frozenset[Capability] = frozenset(Capability) - CLINICAL - COORDINATION
+EVERYDAY: frozenset[Capability] = frozenset(Capability) - CLINICAL - COORDINATION - CLINICAL_CARE
 
 # Role -> capabilities. ANM starts identical to NURSE until the doctor answers
 # M008 question 9; ASHA keeps every everyday capability until questions 11-12.
 ROLE_CAPABILITIES: Mapping[str, frozenset[Capability]] = {
-    "DOCTOR": CLINICAL | EVERYDAY,
-    "NURSE": EVERYDAY,
-    "ANM": EVERYDAY,
+    "DOCTOR": CLINICAL | CLINICAL_CARE | EVERYDAY,
+    "NURSE": CLINICAL_CARE | EVERYDAY,
+    "ANM": CLINICAL_CARE | EVERYDAY,
     "COORDINATOR": EVERYDAY | COORDINATION,
     "ASHA": EVERYDAY,
 }
@@ -76,6 +84,9 @@ DENIED_MESSAGE: Mapping[Capability, str] = {
     Capability.SEND_MESSAGES: "Your role cannot send messages.",
     Capability.MANAGE_CONTACT_PREFERENCES: "Your role cannot change contact preferences.",
     Capability.TRIAGE_UNLINKED_INBOX: "Only a coordinator can see and link messages from unconfirmed numbers.",
+    Capability.SET_RISK_STATUS: "Only a doctor can record the risk status.",
+    Capability.RECORD_INITIAL_ASSESSMENT: "Only a doctor, nurse or ANM can record the clinical assessment.",
+    Capability.VIEW_SENSITIVE_RESULTS: "Only a doctor, nurse or ANM can see these results.",
 }
 
 

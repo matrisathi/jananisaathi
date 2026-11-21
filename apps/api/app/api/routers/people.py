@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from sqlalchemy import exists
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -37,6 +38,8 @@ def _primary_contact(db: Session, person_id: uuid.UUID) -> ContactMethod | None:
     return (
         db.query(ContactMethod)
         .filter(ContactMethod.person_id == person_id, ContactMethod.type == ContactType.PHONE)
+        # The primary number first; an ALTERNATE one only if nothing else.
+        .order_by((ContactMethod.label == "ALTERNATE").asc().nullsfirst(), ContactMethod.created_at)
         .first()
     )
 
@@ -103,18 +106,24 @@ def search_people(
     if not facility_ids:
         return []
 
-    query = (
-        db.query(Person, ContactMethod)
-        .join(ContactMethod, ContactMethod.person_id == Person.id)
-        .filter(ContactMethod.type == ContactType.PHONE)
-        .filter(Person.registering_facility_id.in_(facility_ids))
-    )
+    # One row per person (registration redesign): a mother with no phone is
+    # still found by name (audit P2-13), and a primary + alternate number no
+    # longer lists her twice. A phone search matches any of her numbers; the
+    # number shown is her primary one.
+    query = db.query(Person).filter(Person.registering_facility_id.in_(facility_ids))
     if phone:
-        query = query.filter(ContactMethod.value == phone)
+        query = query.filter(
+            exists().where(
+                ContactMethod.person_id == Person.id,
+                ContactMethod.type == ContactType.PHONE,
+                ContactMethod.value == phone,
+            )
+        )
     if full_name:
         query = query.filter(Person.full_name.ilike(f"%{full_name}%"))
 
-    rows = query.limit(_SEARCH_RESULT_CAP).all()
+    people = query.order_by(Person.full_name, Person.id).limit(_SEARCH_RESULT_CAP).all()
+    rows = [(person, _primary_contact(db, person.id)) for person in people]
     audit_service.record_event(
         actor_staff_user_id=staff.id,
         action="search",

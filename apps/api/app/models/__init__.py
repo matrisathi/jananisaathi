@@ -27,6 +27,22 @@ from app.models.messaging import (
     OutboxMessage,
 )
 from app.models.pregnancy import PregnancyEpisode
+from app.models.registration import (
+    AllergyRecord,
+    CareAssignment,
+    ClinicalAssessment,
+    FamilyHistoryEntry,
+    LabTest,
+    LifestyleRecord,
+    MedicalCondition,
+    MedicalHistorySummary,
+    MedicationRecord,
+    ObstetricSummary,
+    PreviousPregnancy,
+    RegistrationDraft,
+    RiskStatusEntry,
+    SurgicalHistory,
+)
 from app.models.records import LocalContact, Observation, Prescription, Referral
 from app.models.staff import LoginAttempt, RefreshToken, StaffMembership, StaffUser
 
@@ -66,4 +82,18 @@ __all__ = [
     "InboundEvent",
     "InboxItem",
     "InboundMedia",
+    "ObstetricSummary",
+    "PreviousPregnancy",
+    "MedicalCondition",
+    "MedicalHistorySummary",
+    "SurgicalHistory",
+    "MedicationRecord",
+    "AllergyRecord",
+    "FamilyHistoryEntry",
+    "LifestyleRecord",
+    "ClinicalAssessment",
+    "RiskStatusEntry",
+    "LabTest",
+    "CareAssignment",
+    "RegistrationDraft",
 ]

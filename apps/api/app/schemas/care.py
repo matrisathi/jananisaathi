@@ -47,6 +47,16 @@ class DatingConfirmIn(BaseModel):
 
 
 class DatingOut(BaseModel):
+    # How the EDD was obtained (CALCULATED_FROM_LMP is provisional), and the
+    # provisional LMP + 280 days for comparison when a clinician corrects it.
+    edd_basis: str | None = None
+    calculated_edd: date | None = None
+    # Today's gestational age and trimester from the LMP (else the EDD);
+    # None when unknown or implausible. Provisional until confirmed.
+    gestational_weeks: int | None = None
+    gestational_days: int | None = None
+    trimester: int | None = None
+    gestational_basis: str | None = None
     id: str
     lmp_date: date | None
     edd: date | None

@@ -15,6 +15,7 @@ import {
   UserRound,
 } from "lucide-react";
 import type * as React from "react";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { api, ApiError, type PregnancyEpisode } from "../api/client";
@@ -40,14 +41,19 @@ import { formatAge } from "../lib/age";
 import { canAt, isClinicianAt } from "../lib/roles";
 import { useSession } from "../state/session";
 
+// Loaded when the Registration tab is first opened (low-bandwidth first load).
+const RegistrationSummaryPanel = lazy(() =>
+  import("../components/registration/RegistrationSummaryPanel").then((m) => ({ default: m.RegistrationSummaryPanel })),
+);
+
 const DATING_STATUS: Record<string, StatusKind> = {
   UNKNOWN: "unknown",
   SELF_REPORTED: "pending",
   CLINICIAN_CONFIRMED: "confirmed",
 };
 
-type RecordTab = "overview" | "care" | "records" | "birth" | "family" | "messages";
-const TABS: RecordTab[] = ["overview", "care", "records", "birth", "family", "messages"];
+type RecordTab = "overview" | "registration" | "care" | "records" | "birth" | "family" | "messages";
+const TABS: RecordTab[] = ["overview", "registration", "care", "records", "birth", "family", "messages"];
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -176,6 +182,7 @@ export function PregnancyView() {
 
   const tabs: TabItem<RecordTab>[] = [
     { value: "overview", label: t("episode.tab.overview"), icon: LayoutGrid },
+    { value: "registration", label: t("episode.tab.registration"), icon: ClipboardList },
     { value: "care", label: t("episode.tab.care"), icon: CalendarCheck },
     { value: "records", label: t("episode.tab.records"), icon: FileStack },
     { value: "birth", label: t("episode.tab.birth"), icon: NotebookTabs },
@@ -340,6 +347,11 @@ export function PregnancyView() {
           </>
         )}
 
+        {tab === "registration" && (
+          <Suspense fallback={<CardSkeleton lines={6} />}>
+            <RegistrationSummaryPanel episodeId={e.id} facilityId={e.facility_id} />
+          </Suspense>
+        )}
         {tab === "care" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
             <AppointmentList episodeId={e.id} facilityId={e.facility_id} personId={e.mother_person_id} />

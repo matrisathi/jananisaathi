@@ -53,6 +53,21 @@ EXPECTED: dict[str, set[str]] = {
     "inbound_event": APPEND_ONLY,  # dedupe record
     "inbox_item": NO_DELETE,
     "inbound_media": INSERT_ONLY,
+    # Structured registration: history is corrected or marked in error, never deleted
+    "obstetric_summary": NO_DELETE,
+    "previous_pregnancy": NO_DELETE,
+    "medical_condition": NO_DELETE,
+    "medical_history_summary": NO_DELETE,
+    "surgical_history": NO_DELETE,
+    "medication_record": NO_DELETE,
+    "allergy_record": NO_DELETE,
+    "family_history_entry": NO_DELETE,
+    "lifestyle_record": NO_DELETE,
+    "clinical_assessment": NO_DELETE,
+    "risk_status_entry": APPEND_ONLY,  # a doctor's risk status history is never changed
+    "lab_test": NO_DELETE,
+    "care_assignment": NO_DELETE,
+    "registration_draft": NO_DELETE,  # content cleared on completion, row kept
 }
 
 
