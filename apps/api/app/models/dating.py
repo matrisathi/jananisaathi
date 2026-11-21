@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, Integer, text
+from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, Integer, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -72,6 +72,9 @@ class EpisodeDating(Base, TimestampMixin):
     confirmed_by_staff_user_id: Mapped[uuid.UUID | None] = _fk("staff_user.id", nullable=True)
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # How the EDD was obtained: CALCULATED_FROM_LMP (LMP + 280 days,
+    # provisional), REPORTED, or CLINICAL. NULL on entries made before it existed.
+    edd_basis: Mapped[str | None] = mapped_column(String(32), nullable=True)
     # Deferred so the old entry can point at its replacement within the same
     # transaction, before the replacement row is inserted.
     superseded_by_id: Mapped[uuid.UUID | None] = mapped_column(

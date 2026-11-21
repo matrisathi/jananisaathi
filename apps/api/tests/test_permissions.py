@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.domain import permissions
-from app.domain.permissions import CLINICAL, COORDINATION, EVERYDAY, ROLE_CAPABILITIES, Capability, capabilities_of, has_capability
+from app.domain.permissions import CLINICAL, CLINICAL_CARE, COORDINATION, EVERYDAY, ROLE_CAPABILITIES, Capability, capabilities_of, has_capability
 from app.domain.transitions import CLINICIAN_ROLES, INVESTIGATION_TRANSITIONS, ClinicianOnlyError, check_transition
 from app.main import app
 from app.models.care import InvestigationStatus
@@ -30,11 +30,16 @@ def _client(username: str) -> TestClient:
 def test_table_reproduces_the_rules_in_force_before_it():
     """Only DOCTOR holds clinical capabilities; every role does everyday work.
     Since SG3, only COORDINATOR also triages the unlinked inbox (M018)."""
-    assert ROLE_CAPABILITIES["DOCTOR"] == CLINICAL | EVERYDAY
+    assert ROLE_CAPABILITIES["DOCTOR"] == CLINICAL | CLINICAL_CARE | EVERYDAY
     assert ROLE_CAPABILITIES["COORDINATOR"] == EVERYDAY | COORDINATION
+    # Registration redesign (15 Nov 2026): doctor, nurse and ANM record the
+    # initial assessment and see sensitive results; only a doctor sets risk.
+    assert CLINICAL_CARE == {Capability.RECORD_INITIAL_ASSESSMENT, Capability.VIEW_SENSITIVE_RESULTS}
+    assert Capability.SET_RISK_STATUS in CLINICAL
+    for role in ("NURSE", "ANM"):
+        assert ROLE_CAPABILITIES[role] == EVERYDAY | CLINICAL_CARE
     assert COORDINATION == {Capability.TRIAGE_UNLINKED_INBOX}
-    for role in ("NURSE", "ANM", "ASHA"):
-        assert ROLE_CAPABILITIES[role] == EVERYDAY
+    assert ROLE_CAPABILITIES["ASHA"] == EVERYDAY
     assert CLINICIAN_ROLES == {"DOCTOR"}
 
 
@@ -75,7 +80,7 @@ def test_me_reports_capabilities_per_membership_and_admin_organisations(db_sessi
     assert me["admin_organizations"] == [{"id": str(w.org.id), "name": w.org.name}]
 
     doc = _client(w.doctor.username).get("/api/v1/auth/me").json()
-    assert set(doc["memberships"][0]["capabilities"]) == {c.value for c in CLINICAL | EVERYDAY}
+    assert set(doc["memberships"][0]["capabilities"]) == {c.value for c in CLINICAL | CLINICAL_CARE | EVERYDAY}
     assert doc["admin_organizations"] == []
 
 
@@ -138,4 +143,4 @@ def test_anm_role_can_be_granted_and_works_like_nurse(db_session):
     assert r.status_code == 201, r.text
     me = _client(anm.username).get("/api/v1/auth/me").json()
     assert me["memberships"][0]["role"] == "ANM"
-    assert set(me["memberships"][0]["capabilities"]) == {c.value for c in EVERYDAY}
+    assert set(me["memberships"][0]["capabilities"]) == {c.value for c in EVERYDAY | CLINICAL_CARE}

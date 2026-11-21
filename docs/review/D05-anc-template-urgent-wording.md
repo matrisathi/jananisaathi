@@ -98,6 +98,11 @@ The family's printed plan lists: chosen place of birth, referral site chosen by 
 8. A referral closes only when one of these is recorded: follow-up completed, or closed with a reason. A sent message never closes it. Is that right? ☐ Yes ☐ No
 9. Which closure reasons should staff be able to choose? ____________
 
+**Registration (added 15 Nov 2026, see D16)**
+10. When only an exact last menstrual period is known, the app shows a **provisional** due date of LMP + 280 days, the weeks pregnant (from the LMP, else from a recorded due date) and the trimester (1st up to 13 weeks 6 days; 2nd from 14 weeks 0 days to 27 weeks 6 days; 3rd from 28 weeks 0 days), labelled "provisional until a clinician confirms". Is that rule right? ☐ Yes ☐ No: instead ____________
+11. A doctor may record a risk status: Not assessed / Low risk / High risk / Requires further evaluation. The app never sets or suggests it. Are these the right options? ☐ Yes ☐ No: instead ____________
+12. Nurses and ANMs may record the initial assessment (vital signs, examination findings, tests) and see HIV, syphilis and hepatitis B results. Is that right? ☐ Yes ☐ No: restrict to ____________
+
 **Sign-off**
 
 I approve the template, wording and answers above for use in the MatriSathi pilot, as filled in.

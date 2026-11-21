@@ -37,6 +37,8 @@ def _primary_contact(db: Session, person_id: uuid.UUID) -> ContactMethod | None:
     return (
         db.query(ContactMethod)
         .filter(ContactMethod.person_id == person_id, ContactMethod.type == ContactType.PHONE)
+        # The primary number first; an ALTERNATE one only if nothing else.
+        .order_by((ContactMethod.label == "ALTERNATE").asc().nullsfirst(), ContactMethod.created_at)
         .first()
     )
 

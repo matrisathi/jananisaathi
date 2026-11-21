@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.core.config import settings
+from app.domain.dating_math import edd_from_lmp, gestational_age
 from app.core.db import get_db
 from app.core.deps import find_active_membership, get_current_staff, require_csrf_header, require_facility_membership
 from app.domain.permissions import CLINICAL, DENIED_MESSAGE, Capability, has_capability
@@ -52,7 +53,7 @@ from app.models.care import (
     TemplateStatus,
     TimingBasis,
 )
-from app.models.dating import DatingState, EpisodeDating
+from app.models.dating import DatingEvidence, DatingPrecision, DatingState, EpisodeDating
 from app.models.facility import Facility
 from app.models.identity import Person
 from app.models.pregnancy import DatingSource, PregnancyEpisode, PregnancyEpisodeStatus
@@ -210,8 +211,29 @@ def _current_dating(db: Session, episode_id: uuid.UUID) -> EpisodeDating | None:
     ).scalar_one_or_none()
 
 
+def resolve_edd(
+    lmp: date | None, edd: date | None, precision: DatingPrecision, evidence: DatingEvidence
+) -> tuple[date | None, str | None]:
+    """The EDD to store and how it was obtained. Given EDDs are kept as
+    recorded; otherwise an exact LMP gives a provisional LMP + 280 days.
+    An approximate LMP is never turned into a calculated date."""
+    if edd is not None:
+        clinical = evidence in (DatingEvidence.SCAN_REPORT, DatingEvidence.CLINICIAN_ASSESSMENT)
+        return edd, ("CLINICAL" if clinical else "REPORTED")
+    if lmp is not None and precision is DatingPrecision.EXACT:
+        return edd_from_lmp(lmp), "CALCULATED_FROM_LMP"
+    return None, None
+
+
 def _dating_out(db: Session, d: EpisodeDating) -> DatingOut:
+    ga = gestational_age(_today(), d.lmp_date, d.edd)
     return DatingOut(
+        edd_basis=d.edd_basis,
+        calculated_edd=edd_from_lmp(d.lmp_date) if d.lmp_date and d.precision is DatingPrecision.EXACT else None,
+        gestational_weeks=ga.weeks if ga else None,
+        gestational_days=ga.days if ga else None,
+        trimester=ga.trimester if ga else None,
+        gestational_basis=ga.basis if ga else None,
         id=str(d.id),
         lmp_date=d.lmp_date,
         edd=d.edd,
@@ -279,12 +301,14 @@ def record_provisional_dating(
             status.HTTP_409_CONFLICT,
             detail="A clinician has confirmed the dating. Only a clinician can correct it.",
         )
+    edd, edd_basis = resolve_edd(body.lmp_date, body.edd, body.precision, body.evidence)
     new = EpisodeDating(
         id=uuid.uuid4(),
         episode_id=episode.id,
         facility_id=episode.facility_id,
         lmp_date=body.lmp_date,
-        edd=body.edd,
+        edd=edd,
+        edd_basis=edd_basis,
         precision=body.precision,
         evidence=body.evidence,
         state=DatingState.PROVISIONAL,
@@ -339,12 +363,14 @@ def correct_dating(
     _require_capability(staff, membership, Capability.CONFIRM_DATING, "correct_dating", "PregnancyEpisode", episode.id)
     current = _current_dating(db, episode.id)
     _version(current.version if current else 0, body.expected_version)
+    edd, edd_basis = resolve_edd(body.lmp_date, body.edd, body.precision, body.evidence)
     new = EpisodeDating(
         id=uuid.uuid4(),
         episode_id=episode.id,
         facility_id=episode.facility_id,
         lmp_date=body.lmp_date,
-        edd=body.edd,
+        edd=edd,
+        edd_basis=edd_basis,
         precision=body.precision,
         evidence=body.evidence,
         state=DatingState.CONFIRMED,

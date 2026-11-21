@@ -240,6 +240,14 @@ export type DatingPrecision = "EXACT" | "APPROXIMATE";
 export type DatingEvidence = "SELF_REPORTED" | "CARD_OR_DOCUMENT" | "SCAN_REPORT" | "CLINICIAN_ASSESSMENT";
 
 export interface Dating {
+  /** How the EDD was obtained; CALCULATED_FROM_LMP is provisional. */
+  edd_basis?: "CALCULATED_FROM_LMP" | "REPORTED" | "CLINICAL" | null;
+  /** LMP + 280 days, for comparison when a clinician recorded another EDD. */
+  calculated_edd?: string | null;
+  gestational_weeks?: number | null;
+  gestational_days?: number | null;
+  trimester?: number | null;
+  gestational_basis?: "LMP" | "EDD" | null;
   id: string;
   lmp_date: string | null;
   edd: string | null;
@@ -1061,4 +1069,389 @@ export const inboxApi = {
   reply: (itemId: string, body: ReplyBody) => post<InboxItem>(`/inbox/${itemId}/reply`, body),
   close: (itemId: string, body: { expected_version: number; outcome: InboxOutcome; note: string | null }) =>
     post<InboxItem>(`/inbox/${itemId}/close`, body),
+};
+
+// --- Structured maternal registration (redesign, 15 Nov 2026) -------------------
+// Shapes mirror apps/api/app/schemas/registration.py. A null answer means "not asked".
+
+export type Answer = "YES" | "NO" | "UNKNOWN";
+export type PregnancyStatus = "REPORTED" | "CONFIRMED" | "AWAITING_CONFIRMATION";
+export type ConfirmationSource = "HOSPITAL" | "ULTRASOUND" | "URINE_TEST" | "BLOOD_TEST" | "REPORTED_BY_MOTHER" | "OTHER";
+export type PregnancyType = "SINGLETON" | "MULTIPLE" | "UNKNOWN";
+export type RegistrationSource = "WALK_IN" | "ASHA_REFERRAL" | "HOSPITAL_REFERRAL" | "HEALTH_CAMP" | "OTHER";
+export type EddBasis = "CALCULATED_FROM_LMP" | "REPORTED" | "CLINICAL";
+export type ObstetricComplication =
+  | "GESTATIONAL_DIABETES"
+  | "PREGNANCY_INDUCED_HYPERTENSION"
+  | "PREECLAMPSIA"
+  | "ECLAMPSIA"
+  | "SEVERE_ANAEMIA"
+  | "POSTPARTUM_HAEMORRHAGE"
+  | "PRETERM_DELIVERY"
+  | "STILLBIRTH"
+  | "RECURRENT_MISCARRIAGE"
+  | "ECTOPIC_PREGNANCY"
+  | "OBSTRUCTED_LABOUR"
+  | "CONGENITAL_ANOMALY"
+  | "OTHER";
+export type PregnancyOutcome = "LIVE_BIRTH" | "STILLBIRTH" | "MISCARRIAGE" | "ECTOPIC" | "INDUCED_ABORTION" | "OTHER" | "UNKNOWN";
+export type DeliveryType = "VAGINAL" | "ASSISTED_VAGINAL" | "CAESAREAN" | "NOT_APPLICABLE" | "UNKNOWN";
+export type DeliveryPlace = "GOVERNMENT_FACILITY" | "PRIVATE_FACILITY" | "HOME" | "IN_TRANSIT" | "OTHER" | "UNKNOWN";
+export type ConditionKind =
+  | "DIABETES"
+  | "HYPERTENSION"
+  | "THYROID"
+  | "HEART_DISEASE"
+  | "KIDNEY_DISEASE"
+  | "RESPIRATORY"
+  | "TUBERCULOSIS"
+  | "EPILEPSY"
+  | "BLOOD_DISORDER"
+  | "OTHER";
+export type TreatmentStatus = "ONGOING" | "COMPLETED" | "NOT_ON_TREATMENT" | "UNKNOWN";
+export type AllergyType = "MEDICATION" | "FOOD" | "OTHER";
+export type AllergySeverity = "MILD" | "MODERATE" | "SEVERE" | "UNKNOWN";
+export type FamilyCondition =
+  | "DIABETES"
+  | "HYPERTENSION"
+  | "HEART_DISEASE"
+  | "GENETIC_DISORDER"
+  | "CONGENITAL_DISORDER"
+  | "MULTIPLE_PREGNANCY"
+  | "OTHER";
+export type DietaryPreference = "VEGETARIAN" | "NON_VEGETARIAN" | "EGGETARIAN" | "VEGAN" | "OTHER";
+export type ExamFinding = "PRESENT" | "ABSENT" | "NOT_EXAMINED";
+export type ReferralNeed = "YES" | "NO" | "PENDING";
+export type RiskStatus = "NOT_ASSESSED" | "LOW_RISK" | "HIGH_RISK" | "FURTHER_EVALUATION";
+export type LabTestKind =
+  | "HAEMOGLOBIN"
+  | "BLOOD_GROUP"
+  | "RH_FACTOR"
+  | "BLOOD_GLUCOSE"
+  | "URINE_EXAMINATION"
+  | "HIV"
+  | "SYPHILIS"
+  | "HEPATITIS_B"
+  | "THYROID_FUNCTION"
+  | "OTHER";
+export type LabTestStatus = "NOT_DONE" | "PENDING" | "COMPLETED" | "DECLINED" | "UNKNOWN";
+
+export interface IdentityIn {
+  full_name: string;
+  age_precision: AgePrecision;
+  date_of_birth?: string | null;
+  birth_year?: number | null;
+  reported_age_years?: number | null;
+  phone?: string | null;
+  alternate_phone?: string | null;
+  preferred_language?: string | null;
+  preferred_language_other?: string | null;
+  address_line?: string | null;
+  state?: string | null;
+  district?: string | null;
+  block?: string | null;
+  village?: string | null;
+  pin_code?: string | null;
+  emergency_contact_name?: string | null;
+  emergency_contact_relationship?: string | null;
+  emergency_contact_phone?: string | null;
+  rch_mcts_id?: string | null;
+  abha_id?: string | null;
+  mcp_card?: Answer | null;
+  hospital_registration_number?: string | null;
+}
+
+export interface PregnancyIn {
+  pregnancy_status: PregnancyStatus;
+  confirmation_date?: string | null;
+  confirmation_source?: ConfirmationSource | null;
+  lmp_date?: string | null;
+  edd?: string | null;
+  edd_evidence?: DatingEvidence;
+  pregnancy_type?: PregnancyType;
+  fetus_count?: number | null;
+  previously_registered?: Answer | null;
+  registration_source: RegistrationSource;
+  registration_source_other?: string | null;
+}
+
+export interface ObstetricIn {
+  gravida?: number | null;
+  para?: number | null;
+  living_children?: number | null;
+  abortions?: number | null;
+  gpla_unknown?: boolean;
+  complications?: ObstetricComplication[];
+  complications_other?: string | null;
+  previous_csection?: Answer | null;
+  csection_count?: number | null;
+  last_csection_year?: number | null;
+  csection_notes?: string | null;
+}
+
+export interface PreviousPregnancyIn {
+  pregnancy_year?: number | null;
+  outcome: PregnancyOutcome;
+  outcome_other?: string | null;
+  delivery_date?: string | null;
+  weeks_at_delivery?: number | null;
+  delivery_type?: DeliveryType | null;
+  delivery_place?: DeliveryPlace | null;
+  complications?: string | null;
+  notes?: string | null;
+}
+
+export interface ConditionIn {
+  condition: ConditionKind;
+  answer: Answer;
+  condition_name?: string | null;
+  year_diagnosed?: number | null;
+  treatment_status?: TreatmentStatus | null;
+  treating_provider?: string | null;
+  notes?: string | null;
+}
+
+export interface MedicalIn {
+  conditions?: ConditionIn[];
+  previous_surgery?: Answer | null;
+  surgeries?: { surgery_name: string; surgery_year?: number | null; details?: string | null }[];
+  previous_transfusion?: Answer | null;
+  transfusion_when?: string | null;
+  transfusion_reason?: string | null;
+  medications?: {
+    medicine_name: string;
+    dosage?: string | null;
+    frequency?: string | null;
+    start_date?: string | null;
+    prescriber?: string | null;
+    notes?: string | null;
+  }[];
+  known_allergies?: Answer | null;
+  allergies?: { allergy_type: AllergyType; allergen: string; reaction?: string | null; severity?: AllergySeverity | null }[];
+  family_history?: Answer | null;
+  family?: { condition: FamilyCondition; relationship?: string | null; notes?: string | null }[];
+}
+
+export interface LifestyleIn {
+  dietary_preference?: DietaryPreference | null;
+  nutritional_concerns?: string | null;
+  tobacco_exposure?: Answer | null;
+  smoking?: Answer | null;
+  alcohol?: Answer | null;
+  occupation?: string | null;
+  nature_of_work?: string | null;
+  wellbeing_concern?: Answer | null;
+  wellbeing_note?: string | null;
+  household_support?: Answer | null;
+}
+
+export interface VitalsIn {
+  measured_on?: string | null;
+  source?: ObservationSource;
+  height_cm?: number | null;
+  weight_kg?: number | null;
+  systolic?: number | null;
+  diastolic?: number | null;
+  pulse?: number | null;
+  respiratory_rate?: number | null;
+  temperature_c?: number | null;
+}
+
+export interface LabTestIn {
+  test: LabTestKind;
+  test_name?: string | null;
+  test_date?: string | null;
+  status: LabTestStatus;
+  result_text?: string | null;
+  unit?: string | null;
+}
+
+export interface AssessmentIn {
+  assessed_on?: string | null;
+  vitals?: VitalsIn | null;
+  pallor?: ExamFinding | null;
+  pedal_oedema?: ExamFinding | null;
+  jaundice?: ExamFinding | null;
+  other_findings?: string | null;
+  clinical_notes?: string | null;
+  labs?: LabTestIn[];
+  ultrasound_done?: Answer | null;
+  ultrasound_date?: string | null;
+  ultrasound_weeks?: number | null;
+  ultrasound_days?: number | null;
+  ultrasound_notes?: string | null;
+  risk_factors?: string | null;
+  referral_required?: ReferralNeed | null;
+  referral_reason?: string | null;
+  referral_facility?: string | null;
+  follow_up_recommendation?: string | null;
+  risk_status?: RiskStatus | null;
+  risk_note?: string | null;
+}
+
+export interface AssignmentIn {
+  coordinator_staff_user_id?: string | null;
+  doctor_staff_user_id?: string | null;
+  nurse_staff_user_id?: string | null;
+  asha_staff_user_id?: string | null;
+  anganwadi_worker_name?: string | null;
+  preferred_delivery_facility?: string | null;
+  referral_facility?: string | null;
+}
+
+export interface RegistrationIn {
+  facility_id: string;
+  existing_person_id?: string | null;
+  draft_id?: string | null;
+  identity?: IdentityIn | null;
+  pregnancy: PregnancyIn;
+  obstetric?: ObstetricIn | null;
+  previous_pregnancies?: PreviousPregnancyIn[];
+  medical?: MedicalIn | null;
+  lifestyle?: LifestyleIn | null;
+  assessment?: AssessmentIn | null;
+  assignment?: AssignmentIn | null;
+}
+
+export interface PendingItem {
+  code: string;
+  label: string;
+}
+
+export interface RegistrationOut {
+  person_id: string;
+  episode_id: string;
+  maternal_record_id: string;
+  episode_status: string;
+  pending: PendingItem[];
+}
+
+export interface RiskOut {
+  status: RiskStatus;
+  note: string | null;
+  recorded_by_name: string | null;
+  recorded_at: string;
+}
+
+export interface LabTestOut {
+  id: string;
+  test: LabTestKind;
+  test_name: string | null;
+  test_date: string | null;
+  status: LabTestStatus;
+  result_text: string | null;
+  unit: string | null;
+  sensitive: boolean;
+  /** True when the caller's role may not see this result. */
+  withheld: boolean;
+  entered_by_name: string | null;
+  verified_by_name: string | null;
+  verified_at: string | null;
+  version: number;
+}
+
+/** A stored row as the server returns it (column -> value), plus who recorded it. */
+export type RecordRow = Record<string, unknown>;
+
+export interface VitalRow {
+  name: string;
+  value: string;
+  unit: string | null;
+  observed_on: string | null;
+  source: ObservationSource;
+  recorded_by_name: string | null;
+}
+
+export interface RegistrationSummary {
+  person_id: string;
+  episode_id: string;
+  maternal_record_id: string;
+  identity: RecordRow;
+  pregnancy: RecordRow;
+  obstetric: RecordRow | null;
+  previous_pregnancies: RecordRow[];
+  medical: {
+    summary: RecordRow | null;
+    conditions: RecordRow[];
+    surgeries: RecordRow[];
+    medications: RecordRow[];
+    allergies: RecordRow[];
+    family: RecordRow[];
+    legacy_reported_history: string | null;
+    legacy_allergies_medicines: string | null;
+  } | null;
+  history_withheld: boolean;
+  lifestyle: RecordRow | null;
+  lifestyle_withheld: boolean;
+  assessment: RecordRow | null;
+  vitals: VitalRow[];
+  labs: LabTestOut[];
+  risk: RiskOut | null;
+  risk_history: RiskOut[];
+  assignment: RecordRow | null;
+  pending: PendingItem[];
+  can_record_assessment: boolean;
+  can_set_risk: boolean;
+}
+
+export interface DraftOut {
+  id: string;
+  facility_id: string;
+  label: string;
+  current_step: number;
+  status: string;
+  data: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface DraftListItem {
+  id: string;
+  facility_id: string;
+  label: string;
+  current_step: number;
+  updated_at: string;
+}
+
+/** The active episode a registration 409 points at, if any. */
+export function conflictEpisodeId(err: unknown): string | null {
+  if (!(err instanceof ApiError) || err.status !== 409) return null;
+  const detail = err.detail as { episode_id?: unknown; existing_episode_id?: unknown } | null;
+  const id = detail?.episode_id ?? detail?.existing_episode_id;
+  return typeof id === "string" ? id : null;
+}
+
+export const registrationApi = {
+  register: (body: RegistrationIn, idempotencyKey: string) =>
+    request<RegistrationOut>("/registrations", { method: "POST", body: JSON.stringify(body), idempotencyKey }),
+  summary: (episodeId: string) => request<RegistrationSummary>(`/pregnancy-episodes/${episodeId}/registration`),
+  saveAssessment: (episodeId: string, body: AssessmentIn & { expected_version: number | null }) =>
+    put<RegistrationSummary>(`/pregnancy-episodes/${episodeId}/initial-assessment`, body),
+  setRisk: (episodeId: string, body: { status: RiskStatus; note: string | null }) =>
+    post<RegistrationSummary>(`/pregnancy-episodes/${episodeId}/risk-status`, body),
+  saveAssignment: (episodeId: string, body: AssignmentIn & { expected_version: number | null }) =>
+    put<RegistrationSummary>(`/pregnancy-episodes/${episodeId}/care-assignment`, body),
+  updateLab: (
+    testId: string,
+    body: {
+      expected_version: number;
+      status: LabTestStatus;
+      test_date?: string | null;
+      result_text?: string | null;
+      unit?: string | null;
+      verify: boolean;
+    },
+  ) => post<LabTestOut>(`/lab-tests/${testId}/update`, body),
+
+  listDrafts: (facilityId: string) =>
+    request<DraftListItem[]>(`/registration-drafts?facility_id=${encodeURIComponent(facilityId)}`),
+  getDraft: (id: string) => request<DraftOut>(`/registration-drafts/${id}`),
+  createDraft: (body: { facility_id: string; label: string; current_step: number; data: Record<string, unknown> }) =>
+    post<DraftOut>("/registration-drafts", body),
+  updateDraft: (
+    id: string,
+    body: { expected_version: number; label: string; current_step: number; data: Record<string, unknown> },
+  ) => put<DraftOut>(`/registration-drafts/${id}`, body),
+  discardDraft: (id: string) => post<void>(`/registration-drafts/${id}/discard`, {}),
 };

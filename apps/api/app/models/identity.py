@@ -57,6 +57,25 @@ class Person(Base, TimestampMixin):
         UUID(as_uuid=True), ForeignKey("staff_user.id"), nullable=True
     )
 
+    # Structured address (registration redesign). All optional.
+    address_line: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    district: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    block: Mapped[str | None] = mapped_column(String(100), nullable=True)  # taluk / block
+    village: Mapped[str | None] = mapped_column(String(150), nullable=True)  # village / town / ward
+    pin_code: Mapped[str | None] = mapped_column(String(6), nullable=True)
+
+    # Emergency contact: recommended, never required. Not an identity.
+    emergency_contact_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    emergency_contact_relationship: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    emergency_contact_phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+    # Identifiers: all optional; Aadhaar is never collected.
+    rch_mcts_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    abha_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    mcp_card: Mapped[str | None] = mapped_column(String(10), nullable=True)  # YES / NO / UNKNOWN
+    hospital_registration_number: Mapped[str | None] = mapped_column(String(50), nullable=True)
+
 
 class ContactMethod(Base, TimestampMixin):
     """A contact channel for a Person — deliberately not unique.
@@ -79,3 +98,5 @@ class ContactMethod(Base, TimestampMixin):
     verified_by_staff_user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("staff_user.id"), nullable=True
     )
+    # PRIMARY or ALTERNATE; NULL on rows created before the redesign (primary).
+    label: Mapped[str | None] = mapped_column(String(16), nullable=True)
