@@ -249,6 +249,7 @@ UNSAFE_CONFIGS = {
 ENTRY_POINTS = {
     "alembic": ["-m", "alembic", "current"],  # read-only command; the guard runs at env.py import
     "seed_dev": ["-m", "app.scripts.seed_dev"],
+    "seed_registration_demo": ["-m", "app.scripts.seed_registration_demo"],
     "seed_placeholder_template": ["-m", "app.scripts.seed_placeholder_template"],
     "setup_messaging_sandbox": ["-m", "app.scripts.setup_messaging_sandbox", "--organization", "Synthetic", "--phone-number-id", "SYNTH"],
     "load_approved_content": ["-m", "app.scripts.load_approved_content", "does-not-exist.json"],

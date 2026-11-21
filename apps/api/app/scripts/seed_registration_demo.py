@@ -7,8 +7,10 @@ the redesigned workflow (registration redesign, section 8):
 - "Synthetic Meera Naik": only the mandatory fields, registered by
   coordinator1 (shows the pending-information list).
 
-Runs in-process against the database in .env, as the dev logins. Refused
-when ENV=production. Every name and number is invented.
+Runs in-process against the configured database, as the dev logins. Refused
+unless ENV is development or staging; in development the database must be
+provably local. Needs SEED_PASSWORD (the one seed_dev used). Every name and
+number is invented.
 
 Usage: uv run python -m app.scripts.seed_registration_demo
 """
@@ -20,8 +22,11 @@ from datetime import date, timedelta
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.core.startup_checks import check_entry_point_settings, is_known_non_production
 
-PASSWORD = os.environ.get("SEED_PASSWORD", "synthetic-dev-password-123")
+# The dev logins' password: whatever SEED_PASSWORD seed_dev was run with
+# (integration with the security remediation: no committed default).
+PASSWORD = os.environ.get("SEED_PASSWORD", "")
 CSRF = {"X-MatriSathi-Client": "web"}
 
 
@@ -32,8 +37,13 @@ def _login(client: TestClient, username: str) -> dict:
 
 
 def main() -> None:
-    if settings.env.strip().lower() == "production":
-        raise SystemExit("Refusing to create demo registrations in production.")
+    # Fail closed: only an explicit development or staging ENV, and in
+    # development only a provably local database (app.core.db_target).
+    if not is_known_non_production(settings.env):
+        raise SystemExit("Refusing to create demo registrations: ENV must be development or staging.")
+    check_entry_point_settings(settings)
+    if not PASSWORD:
+        raise SystemExit("Set SEED_PASSWORD to the password seed_dev was run with.")
     from app.main import app
 
     today = date.today()

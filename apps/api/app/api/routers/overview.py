@@ -228,6 +228,8 @@ def overview_trends(db: Session = Depends(get_db), staff: StaffUser = Depends(ge
         referrals_by_status=referrals_by_status,
         tiles=tiles,
     )
+    # C4 (integration): same rule as the summary; one organisation -> scoped.
+    note_scope_for_facilities(db, facility_ids)
     audit_service.record_event(
         actor_staff_user_id=staff.id,
         action="overview_trends",
