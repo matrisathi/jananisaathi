@@ -35,6 +35,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.startup_checks import check_entry_point_settings, is_known_non_production
 from app.models.care import CareItemKind, CarePlanTemplate, CarePlanTemplateItem, TemplateStatus, TimingBasis
 from app.models.content import UrgentHelpContent
 from app.models.messaging import DetailLevel, MessagePurpose, MessageTemplate
@@ -236,8 +237,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--apply", action="store_true", help="write to the database (default: dry run)")
     parser.add_argument("--synthetic-demo", action="store_true", help="load as a labelled placeholder")
     args = parser.parse_args(argv)
-    if args.synthetic_demo and settings.env.strip().lower() == "production":
-        raise SystemExit("Refusing to load synthetic demo content in production.")
+    # Fail closed: synthetic content only with an explicit development or staging ENV.
+    if args.synthetic_demo and not is_known_non_production(settings.env):
+        raise SystemExit("Refusing to load synthetic demo content: ENV must be development or staging.")
+    # Every mode (dry run included) opens a database connection: ENV must be
+    # explicit, and in development the database must be local (C1).
+    check_entry_point_settings(settings)
     try:
         content = Content.model_validate(json.loads(args.file.read_text(encoding="utf-8")))
     except (OSError, ValueError, ValidationError) as err:

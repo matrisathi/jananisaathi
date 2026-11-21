@@ -267,6 +267,35 @@ class InboundEvent(Base):
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
 
 
+class PendingDeliveryStatus(Base):
+    """A delivery callback that arrived before the worker had recorded the
+    provider's message ID (RELIABILITY-01). It is applied when the worker
+    records that ID, and only to a message sent on the same channel.
+
+    Bounded: at most one row per (channel, provider message ID, status), and
+    rows that never match are deleted after PENDING_STATUS_TTL. Holds no
+    message text and no phone number.
+    """
+
+    __tablename__ = "pending_delivery_status"
+    __table_args__ = (
+        UniqueConstraint(
+            "channel_id", "provider_message_id", "status", name="uq_pending_delivery_status_channel_pid_status"
+        ),
+        Index("ix_pending_delivery_status_received", "received_at"),
+        CheckConstraint(
+            "status IN ('sent', 'delivered', 'read', 'failed')", name="ck_pending_delivery_status_status"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    channel_id: Mapped[uuid.UUID] = _fk("messaging_channel.id")
+    provider_message_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+
+
 class InboxItem(Base, TimestampMixin):
     __tablename__ = "inbox_item"
     __table_args__ = (

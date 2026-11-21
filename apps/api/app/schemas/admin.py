@@ -21,7 +21,7 @@ class StaffCreate(BaseModel):
     organization_id: str
     username: str = Field(min_length=3, max_length=100)
     full_name: str = Field(min_length=1, max_length=200)
-    password: str = Field(min_length=12, max_length=200)
+    password: str = Field(min_length=12, max_length=200, repr=False)  # F11: never in a model repr
     # Optional first membership, created in the same transaction as the account.
     facility_id: str | None = None
     role: StaffRole | None = None

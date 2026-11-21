@@ -53,6 +53,8 @@ EXPECTED: dict[str, set[str]] = {
     "inbound_event": APPEND_ONLY,  # dedupe record
     "inbox_item": NO_DELETE,
     "inbound_media": INSERT_ONLY,
+    # RELIABILITY-01: held delivery callbacks are deleted once applied or expired
+    "pending_delivery_status": RW,
 }
 
 

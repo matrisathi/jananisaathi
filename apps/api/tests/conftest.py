@@ -23,6 +23,9 @@ os.environ["DATABASE_URL_APP"] = (
 # server. python-dotenv's load_dotenv() defaults to override=False, so
 # anything already set here wins over whatever .env contains.
 os.environ["MATRISATHI_APP_DB_PASSWORD"] = "matrisathi_app_dev_pw"
+# ENV has no default (SECURITY-03). Tests run as explicit development against
+# the disposable localhost database above, which the startup checks verify.
+os.environ["ENV"] = "development"
 os.environ["JWT_SECRET"] = "test-only-secret"
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["LOGIN_THROTTLE_MAX_ATTEMPTS"] = "3"

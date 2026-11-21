@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.api.routers.care import _caller_facility_ids
 from app.core.db import get_db
-from app.core.deps import get_current_staff
+from app.core.deps import get_current_staff, note_scope_for_facilities
 from app.models.audit import AuditOutcome
 from app.models.care import CarePlan, CarePlanStatus, Investigation, InvestigationStatus
 from app.models.identity import ContactMethod, Person
@@ -88,6 +88,9 @@ def overview_summary(db: Session = Depends(get_db), staff: StaffUser = Depends(g
         count = db.scalar(select(func.count()).select_from(query.subquery())) or 0
         rows = db.execute(query.order_by(PregnancyEpisode.created_at, PregnancyEpisode.id).limit(RECORDS_PER_BUCKET)).all()
         buckets[name] = Bucket(count=count, records=[RecordRef(episode_id=str(r[0]), mother_full_name=r[1]) for r in rows])
+    # C4: aggregated over the caller's own facilities; recorded against their
+    # organisation when they all belong to one (multi-org stays unscoped).
+    note_scope_for_facilities(db, facility_ids)
     # Counts only in the audit metadata: no names.
     audit_service.record_event(
         actor_staff_user_id=staff.id,

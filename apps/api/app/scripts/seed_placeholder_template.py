@@ -17,6 +17,7 @@ import uuid
 from sqlalchemy import create_engine, text
 
 from app.core.config import settings
+from app.core.startup_checks import check_entry_point_settings, is_known_non_production
 
 NAME = "SYNTHETIC PLACEHOLDER – NOT CLINICALLY APPROVED"
 VERSION = "placeholder-1"
@@ -32,8 +33,10 @@ ITEMS = [
 
 
 def main() -> None:
-    if settings.env.strip().lower() == "production":
-        raise SystemExit("Refusing to seed a placeholder clinical template in production.")
+    # Fail closed: only an explicit development or staging ENV may proceed.
+    if not is_known_non_production(settings.env):
+        raise SystemExit("Refusing to seed a placeholder clinical template: ENV must be development or staging.")
+    check_entry_point_settings(settings)  # development: local database only (C1)
     engine = create_engine(settings.database_url_migrator)
     created = 0
     with engine.begin() as conn:

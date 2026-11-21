@@ -127,7 +127,7 @@ def test_role_change_keeps_history_and_access(db_session):
 
 
 def test_audit_view_scoped_to_organisation_without_clinical_content(db_session):
-    w, _, admin = _setup(db_session)
+    w, admin_user, admin = _setup(db_session)
     other = make_world(db_session, f"oth{uuid.uuid4().hex[:4]}")
 
     coord = _client(w.coordinator.username)
@@ -137,7 +137,15 @@ def test_audit_view_scoped_to_organisation_without_clinical_content(db_session):
         headers=CSRF_HEADERS,
     )
     assert r.status_code == 201
-    # A denied action in this org, and activity in another org.
+    # A denied action in this org (an administrator trying to give
+    # themselves access), and activity in another org.
+    assert admin.post(
+        f"/api/v1/facilities/{w.facility.id}/memberships",
+        json={"staff_user_id": str(admin_user.id), "role": "DOCTOR"},
+        headers=CSRF_HEADERS,
+    ).status_code == 403
+    # SECURITY-02: this member's refused attempt on the *other* organisation's
+    # facility passed no access check here, so it is not this org's event.
     coord.post("/api/v1/people", json={"full_name": "x", "facility_id": str(other.facility.id), "phone": "1"}, headers=CSRF_HEADERS)
     _client(other.coordinator.username).get("/api/v1/auth/me")
 
@@ -148,7 +156,10 @@ def test_audit_view_scoped_to_organisation_without_clinical_content(db_session):
     assert str(w.coordinator.id) in actors
     assert str(other.coordinator.id) not in actors
     assert any(e["action"] == "create" and e["entity_type"] == "Person" and e["outcome"] == "SUCCESS" for e in events)
-    assert any(e["outcome"] == "DENIED" for e in events)
+    assert any(e["outcome"] == "DENIED" and e["actor_id"] == str(admin_user.id) for e in events)
+    # The member's denied attempt against the other organisation is not shown.
+    assert not any(e["outcome"] == "DENIED" and e["actor_id"] == str(w.coordinator.id) for e in events)
+    assert str(other.facility.id) not in page.text and str(other.org.id) not in page.text
     # Names of mothers and phone numbers never appear.
     assert "Zebracorn" not in page.text and "+919000000201" not in page.text
     for e in events:

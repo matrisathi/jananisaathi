@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.deps import (
     get_current_staff,
+    note_scope_for_facilities,
     require_active_facility,
     require_csrf_header,
     require_facility_membership,
@@ -115,6 +116,9 @@ def search_people(
         query = query.filter(Person.full_name.ilike(f"%{full_name}%"))
 
     rows = query.limit(_SEARCH_RESULT_CAP).all()
+    # C4: the search ran over the caller's own facilities; record their
+    # organisation when they all belong to one (multi-org stays unscoped).
+    note_scope_for_facilities(db, facility_ids)
     audit_service.record_event(
         actor_staff_user_id=staff.id,
         action="search",

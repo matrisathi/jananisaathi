@@ -16,6 +16,7 @@ import socket
 import time
 
 from app.core.config import settings
+from app.core.startup_checks import check_runtime_settings
 from app.core.db import SessionLocal
 from app.services.file_store import build_file_store
 from app.services.messaging import inbound, outbox
@@ -30,6 +31,8 @@ def main() -> None:
     parser.add_argument("--interval", type=float, default=5.0)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    # Same fail-closed configuration checks as the API (SECURITY-03).
+    check_runtime_settings(settings)
     if settings.messaging_provider == "disabled":
         raise SystemExit("MESSAGING_PROVIDER is 'disabled'; nothing to send.")
 

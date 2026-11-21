@@ -90,4 +90,26 @@ def downgrade() -> None:
     op.execute(f"REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM {APP_ROLE};")
     op.execute(f"REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM {APP_ROLE};")
     op.execute(f"REVOKE USAGE ON SCHEMA public FROM {APP_ROLE};")
+    # DATABASE-01: a default privilege naming the app role (set by the
+    # migrating role, e.g. by 79d282bcc5f3) blocks DROP ROLE. Clear only
+    # those held for this role, by the role running the migration; nothing
+    # else is touched (no DROP OWNED, no other roles or schemas).
+    op.execute(
+        f"""
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT FROM pg_roles WHERE rolname = '{APP_ROLE}') THEN
+                EXECUTE format(
+                    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public '
+                    'REVOKE ALL ON TABLES FROM {APP_ROLE}', current_user
+                );
+                EXECUTE format(
+                    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public '
+                    'REVOKE ALL ON SEQUENCES FROM {APP_ROLE}', current_user
+                );
+            END IF;
+        END
+        $$;
+        """
+    )
     op.execute(f"DROP ROLE IF EXISTS {APP_ROLE};")

@@ -36,6 +36,7 @@ jobs:
       - name: Apply migrations (creates the restricted app DB role too)
         run: uv run alembic upgrade head
         env:
+          ENV: development  # no default since SECURITY-03; local CI database only
           DATABASE_URL_MIGRATOR: postgresql+psycopg://matrisathi_migrator:matrisathi_migrator_dev_pw@localhost:5433/matrisathi
           DATABASE_URL_APP: postgresql+psycopg://matrisathi_app:matrisathi_app_dev_pw@localhost:5433/matrisathi
       - name: Ruff

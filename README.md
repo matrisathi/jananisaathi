@@ -40,7 +40,7 @@ cd apps/api
 cp .env.example .env          # fill in Option A or Option B — see the file's comments
 uv sync                       # installs pinned deps from uv.lock into apps/api/.venv
 uv run alembic upgrade head   # creates schema AND the restricted app DB role
-uv run python -m app.scripts.seed_dev   # creates one synthetic org/facility/coordinator
+uv run python -m app.scripts.seed_dev   # creates one synthetic org/facility/coordinator; needs SEED_PASSWORD (12+ chars) set in the environment, never printed
 uv run uvicorn app.main:app --port 8000 --reload
 ```
 

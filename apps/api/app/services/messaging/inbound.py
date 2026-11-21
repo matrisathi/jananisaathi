@@ -196,9 +196,16 @@ def handle_webhook(db: Session, payload: dict[str, Any]) -> dict[str, int]:
                     counts["messages"] += 1
             for st in value.get("statuses") or []:
                 pid, status = str(st.get("id") or ""), str(st.get("status") or "")
-                if not pid or not status or not _record_event(db, f"status:{pid}:{status}", "STATUS"):
+                # Malformed or unknown statuses are ignored before dedupe, so
+                # they leave no event row and no pending callback behind.
+                if not pid or len(pid) > 128 or status not in outbox.DELIVERY_STATUSES:
                     continue
-                outbox.apply_status(db, pid, status, _timestamp(st.get("timestamp")))
+                if not _record_event(db, f"status:{pid}:{status}", "STATUS"):
+                    continue
+                # Bound to the channel the webhook was addressed to. If the
+                # worker has not stored this ID yet the callback is held, not
+                # dropped, and applied when it does (RELIABILITY-01).
+                outbox.apply_status(db, pid, status, _timestamp(st.get("timestamp")), channel_id=channel.id)
                 counts["statuses"] += 1
     return counts
 

@@ -25,9 +25,11 @@ from app.core.db import get_db
 from app.core.deps import (
     find_active_membership,
     get_current_staff,
+    note_same_organization_denial,
     require_csrf_header,
     require_facility_membership,
 )
+from app.services.audit_service import note_authorized_scope
 from app.domain.permissions import DENIED_MESSAGE, Capability, has_capability
 from app.models.audit import AuditOutcome
 from app.models.facility import Facility
@@ -110,8 +112,22 @@ def _item_for(db: Session, staff: StaffUser, item_id: str, action: str) -> tuple
     item = db.get(InboxItem, _id(item_id))
     membership = visible_membership(db, staff, item) if item is not None else None
     if item is None or membership is None:
+        if item is not None:
+            # C4: a refusal inside the caller's own organisation is that
+            # organisation's event; across organisations it stays unscoped.
+            note_same_organization_denial(db, staff, item.organization_id, item.facility_id)
         _audit(staff, action, item.id if item else None, AuditOutcome.DENIED, reason="not_visible")
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
+    # C4: inbox reads, media playback, link, assign, reply and close belong to
+    # the organisation of the membership that made the item visible (server
+    # records, not the request). The facility is recorded only when the item
+    # sits at that facility; an unlinked organisation-level item has none.
+    facility = db.get(Facility, membership.facility_id)
+    if facility is not None:
+        note_authorized_scope(
+            facility.organization_id,
+            membership.facility_id if item.facility_id == membership.facility_id else None,
+        )
     return item, membership
 
 

@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.startup_checks import check_entry_point_settings, is_known_non_production
 from app.models.care import TemplateStatus
 from app.models.messaging import DetailLevel, MessagePurpose, MessageTemplate, MessagingChannel
 from app.models.organization import Organization
@@ -69,8 +70,10 @@ def main() -> None:
     parser.add_argument("--label", default="Sandbox test number")
     parser.add_argument("--language", default="en")
     args = parser.parse_args()
-    if settings.env.strip().lower() == "production":
-        raise SystemExit("Refusing to set up placeholder messaging in production.")
+    # Fail closed: only an explicit development or staging ENV may proceed.
+    if not is_known_non_production(settings.env):
+        raise SystemExit("Refusing to set up placeholder messaging: ENV must be development or staging.")
+    check_entry_point_settings(settings)  # development: local database only (C1)
     engine = create_engine(settings.database_url_migrator)
     with Session(engine) as db:
         org = db.execute(select(Organization).where(Organization.name == args.organization)).scalar_one_or_none()

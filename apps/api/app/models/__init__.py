@@ -25,6 +25,7 @@ from app.models.messaging import (
     MessageTemplate,
     MessagingChannel,
     OutboxMessage,
+    PendingDeliveryStatus,
 )
 from app.models.pregnancy import PregnancyEpisode
 from app.models.records import LocalContact, Observation, Prescription, Referral
@@ -63,6 +64,7 @@ __all__ = [
     "MessageTemplate",
     "ContactPreference",
     "OutboxMessage",
+    "PendingDeliveryStatus",
     "InboundEvent",
     "InboxItem",
     "InboundMedia",

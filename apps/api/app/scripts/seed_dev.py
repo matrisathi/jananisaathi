@@ -3,9 +3,14 @@ demonstration. Safe to run repeatedly (skips if already seeded).
 
 Usage: uv run python -m app.scripts.seed_dev
 
-Outside development (ENV is not "development"), the committed password is
-refused: SEED_PASSWORD must come from the environment, and the password is
-never printed.
+Before connecting, the same database-safety check as Alembic runs: ENV
+must be explicit, and in development the database must be provably local
+(app.core.startup_checks.check_entry_point_settings).
+
+In every environment (second remediation, C1/C2): SEED_PASSWORD must come
+from the environment, at least 12 characters, and not the value that used to
+be committed here. The password is never printed. No account is ever
+created with a password known from the repository.
 """
 
 import os
@@ -14,7 +19,7 @@ from collections.abc import Mapping
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password
-from app.core.startup_checks import is_development
+from app.core.startup_checks import check_entry_point_settings
 from app.models.facility import Facility
 from app.models.organization import Organization, OrganizationAdmin
 from app.models.staff import StaffMembership, StaffRole, StaffUser
@@ -24,7 +29,9 @@ DEV_DOCTOR_USERNAME = "doctor1"
 # Organisation admin with NO facility membership: manages staff and views the
 # audit trail, and by design cannot open any mother's record (F004).
 DEV_ADMIN_USERNAME = "admin1"
-DEV_PASSWORD = "synthetic-dev-password-123"  # noqa: S105 — synthetic, local dev only
+# Formerly the committed development seed password. Kept only so it can be
+# refused: an account must never be created with a password from git.
+DEV_PASSWORD = "synthetic-dev-password-123"  # noqa: S105 — refused value, never used
 MIN_SEED_PASSWORD_LENGTH = 12
 
 
@@ -33,15 +40,14 @@ class UnsafeSeedError(RuntimeError):
 
 
 def resolve_seed_password(env: str, environ: Mapping[str, str]) -> str:
-    """Development: the committed synthetic password. Anywhere else:
-    SEED_PASSWORD from the environment, which must not be the committed one."""
-    if is_development(env):
-        return DEV_PASSWORD
+    """SEED_PASSWORD from the environment, in every environment. It must not
+    be the formerly committed value. `env` is accepted for compatibility and
+    is not echoed (the message names only the setting)."""
     password = environ.get("SEED_PASSWORD", "")
     if password == DEV_PASSWORD or len(password) < MIN_SEED_PASSWORD_LENGTH:
         raise UnsafeSeedError(
-            f"Refusing to seed with ENV={env.strip()!r}: set SEED_PASSWORD in the environment "
-            f"(at least {MIN_SEED_PASSWORD_LENGTH} characters, not the committed dev password)"
+            "Refusing to seed: set SEED_PASSWORD in the environment "
+            f"(at least {MIN_SEED_PASSWORD_LENGTH} characters, not the formerly committed dev password)"
         )
     return password
 
@@ -72,15 +78,12 @@ def _ensure_org_admin(db, username: str, full_name: str, facility_id, password: 
 
 
 def main() -> None:
+    # Database-safety check first: nothing below may connect before it.
+    check_entry_point_settings(settings)
     password = resolve_seed_password(settings.env, os.environ)
-    show_password = is_development(settings.env)
 
     def login_line(username: str) -> str:
-        return (
-            f"username={username!r}, password={password!r}"
-            if show_password
-            else f"username={username!r} (password from SEED_PASSWORD, not shown)"
-        )
+        return f"username={username!r} (password from SEED_PASSWORD, not shown)"
 
     db = SessionLocal()
     try:

@@ -88,6 +88,23 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # DATABASE-01: undo the ALTER DEFAULT PRIVILEGES set in upgrade(). Left in
+    # place, it is a dependency of matrisathi_app, and 0002's downgrade then
+    # fails at DROP ROLE ("privileges for default privileges on new relations
+    # belonging to role ..."). Same CURRENT_USER targeting as upgrade().
+    op.execute(
+        """
+        DO $$
+        BEGIN
+            EXECUTE format(
+                'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public '
+                'REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM matrisathi_app',
+                current_user
+            );
+        END
+        $$;
+        """
+    )
     for table in TABLES_GETTING_UPDATED_AT:
         op.drop_column(table, "updated_at")
     op.drop_table('idempotency_key')
