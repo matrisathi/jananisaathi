@@ -1,0 +1,488 @@
+[
+ {
+  "id": "W5-P01",
+  "section": "s5_week5",
+  "area": "child plan",
+  "workflow": "roles",
+  "check": "nurse and coordinator cannot approve the child plan (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-P02",
+  "section": "s5_week5",
+  "area": "child plan",
+  "workflow": "no invention",
+  "check": "no planned doses exist until a clinician approves a plan",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-P03",
+  "section": "s5_week5",
+  "area": "child plan",
+  "workflow": "approve",
+  "check": "doctor approves plan v1 (3 planned doses)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W5-P04",
+  "section": "s5_week5",
+  "area": "child plan",
+  "workflow": "validation",
+  "check": "a plan listing the same dose twice is refused (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-V01",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "outside",
+  "check": "outside dose recorded with source/evidence; it fills the planned row (case-insensitive), not a duplicate",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W5-V02",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "duplicate",
+  "check": "recording the same dose again is refused (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 This dose is already recorded. Mark it in error first if it is wrong."
+ },
+ {
+  "id": "W5-V03",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "verify",
+  "check": "ASHA cannot verify (403); verbal evidence refused (422); nurse verifies with the card",
+  "status": "PASS",
+  "evidence": "403/422/200"
+ },
+ {
+  "id": "W5-V04",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "unknown",
+  "check": "an unknown dose stays unknown (no date, no evidence, nothing to verify)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-V05",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "given here",
+  "check": "ASHA cannot record 'given here' (403); a vaccinator can (verified on entry); keyed retry returns the same dose",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-V06",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "plan change",
+  "check": "plan v2: recorded doses untouched; X-2 rescheduled in place; Z-1 added; Y-1 (unknown) kept as recorded",
+  "status": "PASS",
+  "evidence": "[('Synthetic Vaccine W', '1'), ('Synthetic Vaccine X', '1'), ('Synthetic Vaccine X', '2'), ('Synthetic Vaccine Y', '1'), ('Synthetic Vaccine Z', '1')]"
+ },
+ {
+  "id": "W5-V07",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "persistence",
+  "check": "DB: exactly one live row for X-2 after the plan change (no duplicate dose/reminder)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-V08",
+  "section": "s5_week5",
+  "area": "vaccines",
+  "workflow": "correction",
+  "check": "marking a recorded dose in error keeps it and restores the planned dose (a stale version is refused first)",
+  "status": "PASS",
+  "evidence": "stale=409 err=200"
+ },
+ {
+  "id": "W5-M01",
+  "section": "s5_week5",
+  "area": "measurements",
+  "workflow": "raw",
+  "check": "raw weight recorded; response says interpretation NONE and has no score/percentile field",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W5-M02",
+  "section": "s5_week5",
+  "area": "measurements",
+  "workflow": "validation",
+  "check": "a weight in cm is refused (structural unit check only)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-M03",
+  "section": "s5_week5",
+  "area": "measurements",
+  "workflow": "validation",
+  "check": "zero/negative values and future dates are refused",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-M04",
+  "section": "s5_week5",
+  "area": "measurements",
+  "workflow": "validation",
+  "check": "an implausible value (400 kg) is accepted: no clinical range check exists by design",
+  "status": "PASS",
+  "evidence": "HTTP 201 \u2014 recorded as observed; any range check would be a clinical rule (needs approval)"
+ },
+ {
+  "id": "W5-M05",
+  "section": "s5_week5",
+  "area": "measurements",
+  "workflow": "correction",
+  "check": "correction supersedes and keeps the original value",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-M06",
+  "section": "s5_week5",
+  "area": "milestones",
+  "workflow": "reported",
+  "check": "milestone recorded as reported; no normal/delayed label",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-R01",
+  "section": "s5_week5",
+  "area": "child referrals",
+  "workflow": "create",
+  "check": "ASHA cannot refer (403); doctor refers; keyed retry returns the same referral",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-R02",
+  "section": "s5_week5",
+  "area": "child referrals",
+  "workflow": "lifecycle",
+  "check": "invalid jump refused (409); closing needs a reason (422); closed with a reason",
+  "status": "PASS",
+  "evidence": "409/200/422/200"
+ },
+ {
+  "id": "W5-R03",
+  "section": "s5_week5",
+  "area": "child care",
+  "workflow": "isolation",
+  "check": "another organisation cannot read or write the child's care (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G01",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "claim",
+  "check": "a claimed guardian is UNVERIFIED; no phone is taken",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G02",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "access",
+  "check": "an unverified guardian may not see the child's record",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G03",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "verify",
+  "check": "an ASHA cannot verify (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G04",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "verify",
+  "check": "coordinator verifies with evidence; access for granted scopes only",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G05",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "revoke",
+  "check": "revocation removes access immediately; the link is kept as history",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-G06",
+  "section": "s5_week5",
+  "area": "guardians",
+  "workflow": "isolation",
+  "check": "another organisation cannot list or check guardians (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C01",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "audio",
+  "check": "audio in a different language from the text is refused (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C02",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "roles",
+  "check": "an ASHA cannot prepare content (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C03",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "publish",
+  "check": "an unapproved draft cannot be published (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C04",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "approve",
+  "check": "approval needs the language review first (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C05",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "approve",
+  "check": "a coordinator cannot approve (clinician only, 403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C06",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "public",
+  "check": "approved but unpublished is not public (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C07",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "public",
+  "check": "published content is public with the documented cache limit (max-age 3600)",
+  "status": "PASS",
+  "evidence": "public, max-age=3600"
+ },
+ {
+  "id": "W5-C08",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "withdraw",
+  "check": "withdrawal blocks the queued message carrying it and the public link returns 410 no-store",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C09",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "withdraw",
+  "check": "a withdrawn version can never be published again (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C10",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "isolation",
+  "check": "organisation B cannot list organisation A's content (404 via facility)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-C11",
+  "section": "s5_week5",
+  "area": "content",
+  "workflow": "public",
+  "check": "a malformed or unknown public link is 404",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S01",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "idempotency",
+  "check": "the same draft sent 3 times: applied once (1 ledger row, 1 measurement), replays flagged",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S02",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "idempotency",
+  "check": "same operation id with different content is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S03",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "identity",
+  "check": "another worker replaying someone else's operation id gets 404",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S04",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "conflict",
+  "check": "a draft based on a version changed online becomes a CONFLICT; the newer plan stands (not overwritten)",
+  "status": "PASS",
+  "evidence": "{'operation_id': '46c7dcf9-d066-45e6-a218-0ff87ed4f81c', 'result': 'CONFLICT', 'reason': 'RECORD_CHANGED', 'contact_id': 'a1927f9f-e149-401c-a9bc-fe76004f853e', 'contact_version': 2, 'conflict_id': '4e0c3445-82de-466f-8e87-2d2b4197656b', 'replayed': False}"
+ },
+ {
+  "id": "W5-S05",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "conflict",
+  "check": "an ASHA cannot see the conflict queue (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S06",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "conflict",
+  "check": "the coordinator sees the held draft with both versions",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S07",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "resolution",
+  "check": "an authorised resolution applies the draft to the current record",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S08",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "assignment",
+  "check": "a worker not assigned to the visit is REJECTED (NOT_ASSIGNED)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S09",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "revalidation",
+  "check": "membership revoked while offline: the draft is REJECTED at sync and nothing changes",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S10",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "validation",
+  "check": "a mother's visit cannot carry child measurements (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-S11",
+  "section": "s5_week5",
+  "area": "offline sync",
+  "workflow": "audit",
+  "check": "sync attempts are audited without the drafted note",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-E01",
+  "section": "s5_week5",
+  "area": "continuity",
+  "workflow": "close",
+  "check": "nurse cannot close the pregnancy record (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-E02",
+  "section": "s5_week5",
+  "area": "continuity",
+  "workflow": "close",
+  "check": "doctor closes it; the child is unaffected; open maternal tasks are not silently closed",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W5-E03",
+  "section": "s5_week5",
+  "area": "continuity",
+  "workflow": "close",
+  "check": "closing twice is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W5-E04",
+  "section": "s5_week5",
+  "area": "continuity",
+  "workflow": "child",
+  "check": "after closure the child's care, measurements, doses and contacts all keep working",
+  "status": "PASS",
+  "evidence": "[200, 201, 201, 201]"
+ },
+ {
+  "id": "W5-E05",
+  "section": "s5_week5",
+  "area": "continuity",
+  "workflow": "close",
+  "check": "a closed pregnancy record accepts no new birth (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 This pregnancy record is closed."
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UI-N01",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "connectivity lost on an open page (no reload): the worker stays on Field visits",
+  "status": "PASS",
+  "evidence": "screenshots/N01-offline-open-page.png"
+ },
+ {
+  "id": "UI-N02",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the app shows the offline state honestly",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-N03",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "an offline visit draft is created with no network and stored in IndexedDB (pending/failed) for this worker",
+  "status": "PASS",
+  "evidence": "[{\"op\":\"ed51a45a-573d-4c25-9be2-2ea5cda31fea\",\"owner\":\"bdf0f9e1-25ea-496c-a0a9-cdf3d73d134b\",\"state\":\"pending\",\"contact\":\"8c3d393a-86ca-4c11-b7bc-ed80923eaaac\",\"attempts\":0}]screenshots/N03-offline-draft.png"
+ },
+ {
+  "id": "UI-N04",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the draft is shown with an honest not-sent state",
+  "status": "PASS",
+  "evidence": ""
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "id": "D-01",
+  "severity": "Low",
+  "type": "bug (robustness)",
+  "workflow": "Week 1: open person / pregnancy by id",
+  "found_by": "W1-I04",
+  "reproduction": "GET /api/v1/pregnancy-episodes/not-a-uuid (also GET /people/not-a-uuid; body ids in POST /people, POST /pregnancy-episodes)",
+  "expected": "404 Not found, like every other router (no existence leak, no 500)",
+  "actual": "500 Internal Server Error; ValueError traceback logged by uvicorn",
+  "root_cause": "people.py and pregnancies.py call uuid.UUID() on client input without the 404 guard used elsewhere (care._uuid)",
+  "status": "FIXED",
+  "fix": "pregnancies.parse_id (404 on malformed id) used at the 6 call sites in people.py and pregnancies.py",
+  "regression": "tests/test_malformed_ids.py: 4 failed before the fix, pass after; with person/pregnancy/shared-phone suites 33 passed"
+ },
+ {
+  "id": "D-02",
+  "severity": "Low",
+  "type": "bug (data integrity / inconsistent validation)",
+  "workflow": "Week 2: record or correct pregnancy dating",
+  "found_by": "X-R08",
+  "reproduction": "POST /api/v1/pregnancy-episodes/{id}/dating with lmp_date 3 days in the future",
+  "expected": "422 'last menstrual period cannot be in the future' (the rule registration already applies, D16)",
+  "actual": "201: a future LMP is stored as provisional dating",
+  "root_cause": "DatingIn/DatingCorrectionIn lack the not-in-future check that RegistrationIn.PregnancyIn has",
+  "status": "FIXED",
+  "fix": "DatingIn validator refuses lmp_date > today (same rule and wording as registration); EDD unaffected",
+  "regression": "tests/test_verification_regressions.py::test_D02 failed before the fix and passes after; care/SG2 suites pass"
+ },
+ {
+  "id": "D-03",
+  "severity": "Medium",
+  "type": "privacy (pre-existing design, R-1)",
+  "workflow": "Week 1: people search by phone",
+  "found_by": "X-P02",
+  "reproduction": "GET /api/v1/people?phone=+91... ; uvicorn access log records the full query string",
+  "expected": "no phone numbers in logs",
+  "actual": "the searched phone number appears in the access log (3 occurrences in this campaign)",
+  "root_cause": "search criteria are query parameters; uvicorn logs request lines",
+  "status": "OPEN - needs a decision (changes the search API contract and logging policy)"
+ },
+ {
+  "id": "D-04",
+  "severity": "Medium",
+  "type": "bug (concurrency / reliability)",
+  "workflow": "Week 4: report a loss",
+  "found_by": "X-C02 / X-P03",
+  "reproduction": "3 simultaneous POST /pregnancy-episodes/{id}/loss-reports for the same subject",
+  "expected": "one report and one pause; every caller gets 201 or the existing report (200)",
+  "actual": "one report and one pause (integrity held) but the other callers get HTTP 500 with a traceback in the server log",
+  "root_cause": "the INSERT is flushed outside the IntegrityError guard; the unique index uq_loss_report_open_per_subject fires at flush",
+  "status": "FIXED",
+  "fix": "the loss-report insert runs in a savepoint; on the unique-index conflict the request returns the winning open report (200), as a repeated report does",
+  "regression": "tests/test_verification_regressions.py::test_D04 is a smoke test only: the in-process client did NOT reproduce the race (it also passed before the fix). The live concurrent check X-C02b is the real evidence. Live re-check after the fix: X-C02b PASS (codes 200/200/201, no 500), API log tracebacks=0."
+ },
+ {
+  "id": "D-05",
+  "severity": "High (functional; blocks one AT20 path)",
+  "type": "bug / design gap (offline start-up)",
+  "workflow": "Week 5: offline field drafts after a reload with no network",
+  "found_by": "UI-O06..O09 (browser part B)",
+  "reproduction": "ASHA signed in online on /field-visits (service worker controlling); stop the web and API servers, cut the network (CDP Network.emulateNetworkConditions offline), reload /field-visits",
+  "expected": "OFFLINE_SYNC_DESIGN.md: 'The app must start after a reload without a network'; the worker can draft offline",
+  "actual": "the shell IS served by the service worker, but the app shows 'Staff sign in' (screenshot O06-offline-reload.png); drafting is impossible until connectivity returns",
+  "root_cause": "apps/web/src/App.tsx SessionRoot: api.me().catch(() => setStaffState(null)) treats a network failure the same as 'not signed in'",
+  "status": "OPEN - needs a decision (client session/auth behaviour while offline; keeping a signed-in identity on the device touches the device-data rules awaiting tech-lead approval, T016/R-2). Not fixed.",
+  "mitigation_observed": "offline drafting WITHOUT a reload works (UI-N01..N04 PASS): a page opened online keeps working when connectivity drops"
+ },
+ {
+  "id": "D-06",
+  "severity": "Medium (privacy on shared devices)",
+  "type": "bug (race condition)",
+  "workflow": "Week 5: sign out after reconnecting with unsent drafts",
+  "found_by": "UI-S03 / UI-S04 (browser part C, run 1)",
+  "reproduction": "draft offline; reconnect (auto-sync starts); sign out while the sync request is in flight; accept the warning",
+  "expected": "all of this worker's drafts are deleted from the device; the next user's browser holds none",
+  "actual": "the in-flight sync finished after clearOwner() and wrote the draft back (state 'synced', containing the subject name and outcome note); it stayed in IndexedDB after sign-out and through the next user's session",
+  "root_cause": "apps/web/src/lib/offline/drafts.ts syncOne() used putDraft() (unconditional upsert) to record the result",
+  "status": "FIXED",
+  "fix": "new DraftStore.updateDraft(): writes only if the draft still exists (IndexedDB: getKey + put in ONE readwrite transaction); syncOne uses it for both of its writes",
+  "regression": "apps/web/src/lib/offline/drafts.test.ts 'a sync still in flight at sign-out does not write the draft back (D-06)': failed before the fix, passes after; web suite 157/157; tsc clean. Live re-run with the rebuilt bundle: UI-S03 PASS (warned, left=0), UI-S04 PASS, post-run IndexedDB dump empty."
+ }
+]

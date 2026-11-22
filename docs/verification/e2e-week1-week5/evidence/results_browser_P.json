@@ -1,0 +1,47 @@
+[
+ {
+  "id": "UI-O01",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "ASHA signs in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-O02",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "service worker installed and controlling the page",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-O03",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "service-worker cache holds only the app shell (no /api/ responses, no patient data)",
+  "status": "PASS",
+  "evidence": "10 entries e.g. /, /index.html, /assets/FieldVisits-B4h0lOry.js, /assets/noto-sans-latin-500-normal-DCA2Z9Cj.woff2"
+ },
+ {
+  "id": "UI-O04",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the caseload of assigned visits is listed",
+  "status": "PASS",
+  "evidence": "screenshots/O04-field-visits-online.png"
+ },
+ {
+  "id": "UI-O05",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "IndexedDB caseload copy is minimal (id, label, subject name, date, version) and keyed to one user",
+  "status": "PASS",
+  "evidence": "[{\"owner\":\"bdf0f9e1-25ea-496c-a0a9-cdf3d73d134b\",\"n\":7,\"keys\":[\"contact_id\",\"label\",\"subject_name\",\"subject\",\"planned_on\",\"version\"]}]"
+ }
+]

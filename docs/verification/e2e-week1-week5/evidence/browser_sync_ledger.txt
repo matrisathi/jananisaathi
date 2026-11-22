@@ -1,0 +1,9 @@
+browser-synced operations in sync_operation (one row per client operation_id):
+  1d967490-6f2f-4afe-ad6f-e01fbb5a6b7d 3e1a2bfa APPLIED 2026-11-22T18:06:57+05:30
+  ed51a45a-573d-4c25-9be2-2ea5cda31fea 8c3d393a APPLIED 2026-11-22T18:06:50+05:30
+  7b98dd0a-db79-4df7-b4d0-d65e77c3e10b 87e4d9c1 APPLIED 2026-11-22T18:00:48+05:30
+  18f1eb33-b6cc-4525-a4fd-be2fad2ca6ef 2ab14e32 APPLIED 2026-11-22T18:00:40+05:30
+  1dc0bfcf-0834-4e3e-bad2-90ad910c0b04 01a087c9 APPLIED 2026-11-22T17:44:50+05:30
+  278f3225-c7b7-43de-8134-13f310170f4a 11d8c950 REJECTED 2026-11-22T17:44:43+05:30
+duplicate operation ids: 0
+contact 8c3d393a: [('COMPLETED', 3)]

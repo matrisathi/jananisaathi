@@ -1,0 +1,317 @@
+[
+ {
+  "id": "X-R01",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "health",
+  "check": "GET /health (no sign-in) is 200 and reveals nothing",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-R02",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "admin",
+  "check": "org admin lists the organisation's facilities",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-R03",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "persistence",
+  "check": "a mother's episodes list after reload",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-R04",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "persistence",
+  "check": "investigations, observations, prescriptions, referrals all read back after reload",
+  "status": "PASS",
+  "evidence": "{'investigations': 1, 'observations': 1, 'prescriptions': 1, 'referrals': 1}"
+ },
+ {
+  "id": "X-R05",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "isolation",
+  "check": "those lists are 404 for another organisation",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-R06",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "birth",
+  "check": "the birth record reads back with history after reload",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-R07",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "dating",
+  "check": "record provisional dating on a mother registered with unknown dates",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "X-R08",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "dates",
+  "check": "an LMP in the future is refused (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body'], 'msg': 'Value error, last menstrual period cannot be in the future', 'input': "
+ },
+ {
+  "id": "X-R09",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "readmission",
+  "check": "mother readmission with an unknown date is recorded (date stays unknown)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "X-R10",
+  "section": "s6_edge_cross",
+  "area": "routes",
+  "workflow": "drafts",
+  "check": "discard a draft; it is gone afterwards",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B01",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "boundaries",
+  "check": "7 babies (above the 6 limit) and 0 babies are refused (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B02",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "dates",
+  "check": "a birth dated in the future, or a time without an exact date, is refused (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B03",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "validation",
+  "check": "a stillbirth cannot be given a child record/name (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B04",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "dates",
+  "check": "a discharge dated in the future is refused (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B05",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "wrong subject",
+  "check": "an episode id used as a child id is 404 (no cross-subject confusion)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-B06",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "size",
+  "check": "an oversized registration draft is refused (413)",
+  "status": "PASS",
+  "evidence": "HTTP 413 This draft is too large to save."
+ },
+ {
+  "id": "X-B07",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "webhook",
+  "check": "a malformed, unsigned webhook body is refused without a 500",
+  "status": "PASS",
+  "evidence": "HTTP 401 Invalid signature"
+ },
+ {
+  "id": "X-B08",
+  "section": "s6_edge_cross",
+  "area": "edge",
+  "workflow": "webhook",
+  "check": "a correctly signed webhook for an unknown channel is accepted and ignored (no 500)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "X-S01",
+  "section": "s6_edge_cross",
+  "area": "auth",
+  "workflow": "revocation",
+  "check": "disabling an account ends access on the very next request (active session)",
+  "status": "PASS",
+  "evidence": "200 -> 401"
+ },
+ {
+  "id": "X-S02",
+  "section": "s6_edge_cross",
+  "area": "auth",
+  "workflow": "revocation",
+  "check": "revoking a membership removes record access on the next request (no cached permissions)",
+  "status": "PASS",
+  "evidence": "200 -> 404"
+ },
+ {
+  "id": "X-C01",
+  "section": "s6_edge_cross",
+  "area": "concurrency",
+  "workflow": "registration",
+  "check": "3 simultaneous registrations with one Idempotency-Key create one record",
+  "status": "PASS",
+  "evidence": "[201, 201, 201]"
+ },
+ {
+  "id": "X-C02",
+  "section": "s6_edge_cross",
+  "area": "concurrency",
+  "workflow": "loss",
+  "check": "3 simultaneous loss reports give one report and one pause (integrity)",
+  "status": "PASS",
+  "evidence": "[200, 200, 201]"
+ },
+ {
+  "id": "X-C02b",
+  "section": "s6_edge_cross",
+  "area": "concurrency",
+  "workflow": "loss",
+  "check": "...and every caller gets 201 or the existing report (200), never a 500",
+  "status": "PASS",
+  "evidence": "[200, 200, 201]"
+ },
+ {
+  "id": "X-C03",
+  "section": "s6_edge_cross",
+  "area": "concurrency",
+  "workflow": "offline sync",
+  "check": "the same draft synced 3 times at once applies once (1 measurement)",
+  "status": "PASS",
+  "evidence": "[(200, 'APPLIED', True), (200, 'APPLIED', False), (200, 'APPLIED', True)]"
+ },
+ {
+  "id": "X-C04",
+  "section": "s6_edge_cross",
+  "area": "concurrency",
+  "workflow": "transfer",
+  "check": "two receivers accepting at once: one acceptance, the other sees ACCEPTED (no double move)",
+  "status": "PASS",
+  "evidence": "[200, 200]"
+ },
+ {
+  "id": "X-M01",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "registration->plan->reminder->worker->callback",
+  "check": "a registered mother's plan reminder is queued, sent (simulated) and marked delivered; history shows it",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-M02",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "birth->plan->loss pause->transfer",
+  "check": "after transfer the receiver sees the child's plan and doses; the loss pause still applies",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-M03",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "transfer->access",
+  "check": "the sending facility can no longer open the child's care",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-M04",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "pause follows the subject",
+  "check": "the receiving facility also cannot queue messages about the paused child (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 Messages about this are paused after a reported loss."
+ },
+ {
+  "id": "X-M05",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "offline sync->child record",
+  "check": "measurements synced from offline drafts appear in the child's care history",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-M06",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "follow-up->worklist",
+  "check": "missed postnatal contacts reach the owner's worklist as MISSED_CONTACT tasks",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "X-M07",
+  "section": "s6_edge_cross",
+  "area": "cross-module",
+  "workflow": "overview",
+  "check": "overview summary still loads with Week 4-5 data (child tasks included)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "X-P01",
+  "section": "s6_edge_cross",
+  "area": "privacy",
+  "workflow": "server log",
+  "check": "the API server log contains no synthetic names, notes or concern text",
+  "status": "PASS",
+  "evidence": "names=0 notes=0"
+ },
+ {
+  "id": "X-P02",
+  "section": "s6_edge_cross",
+  "area": "privacy",
+  "workflow": "server log",
+  "check": "phone numbers in access-log query strings (people search by phone)",
+  "status": "FAIL",
+  "evidence": "3 occurrence(s) \u2014 pre-existing design (GET /people?phone=); known risk R-1"
+ },
+ {
+  "id": "X-P03",
+  "section": "s6_edge_cross",
+  "area": "reliability",
+  "workflow": "server log",
+  "check": "no unhandled exception (traceback) in the API log during the campaign",
+  "status": "PASS",
+  "evidence": "tracebacks=0"
+ }
+]

@@ -1,0 +1,686 @@
+[
+ {
+  "id": "W2-T01",
+  "section": "s2_week2",
+  "area": "dating",
+  "workflow": "read",
+  "check": "dating history readable",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-T02",
+  "section": "s2_week2",
+  "area": "dating",
+  "workflow": "provisional",
+  "check": "registration created a PROVISIONAL dating entry",
+  "status": "PASS",
+  "evidence": "PROVISIONAL"
+ },
+ {
+  "id": "W2-T03",
+  "section": "s2_week2",
+  "area": "dating",
+  "workflow": "roles",
+  "check": "ASHA cannot confirm dating (clinician only)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-T04",
+  "section": "s2_week2",
+  "area": "dating",
+  "workflow": "confirm",
+  "check": "doctor confirms dating",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-T05",
+  "section": "s2_week2",
+  "area": "dating",
+  "workflow": "correct",
+  "check": "doctor corrects dating; earlier entry kept as history",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-P01",
+  "section": "s2_week2",
+  "area": "care plan",
+  "workflow": "templates",
+  "check": "only the synthetic placeholder template is available (D05 approved template not loaded)",
+  "status": "PASS",
+  "evidence": "['SYNTHETIC PLACEHOLDER \u2013 NOT CLINICALLY APPROVED']"
+ },
+ {
+  "id": "W2-P02",
+  "section": "s2_week2",
+  "area": "care plan",
+  "workflow": "roles",
+  "check": "coordinator cannot publish a care plan (clinician only)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-P03",
+  "section": "s2_week2",
+  "area": "care plan",
+  "workflow": "publish",
+  "check": "doctor publishes the plan",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-P04",
+  "section": "s2_week2",
+  "area": "care plan",
+  "workflow": "generation",
+  "check": "publishing created appointments (visits) and tasks (non-visit items)",
+  "status": "PASS",
+  "evidence": "2 appts, 2 tasks"
+ },
+ {
+  "id": "W2-P05",
+  "section": "s2_week2",
+  "area": "care plan",
+  "workflow": "isolation",
+  "check": "another organisation cannot read the plan (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-V01",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "confirm",
+  "check": "confirm an appointment with an actual date/time",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-V02",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "concurrency",
+  "check": "a stale version is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-V03",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "family report",
+  "check": "family report stored separately (DB) while the staff status stays CONFIRMED; shown via next-action",
+  "status": "PASS",
+  "evidence": "HTTP 200 status=CONFIRMED family_report(DB)=DONE"
+ },
+ {
+  "id": "W2-V04",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "missed",
+  "check": "mark missed",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-V05",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "missed",
+  "check": "a missed visit creates exactly one follow-up task",
+  "status": "PASS",
+  "evidence": "1 tasks"
+ },
+ {
+  "id": "W2-V06",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "transitions",
+  "check": "MISSED -> MISSED is refused (409); no second task",
+  "status": "PASS",
+  "evidence": "HTTP 409 Cannot change from MISSED to MISSED."
+ },
+ {
+  "id": "W2-V07",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "reschedule",
+  "check": "reschedule creates a successor appointment",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-V08",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "reschedule",
+  "check": "a second reschedule of the same appointment is refused (one successor)",
+  "status": "PASS",
+  "evidence": "HTTP 409 This record was changed by someone else. Reload it and try again."
+ },
+ {
+  "id": "W2-V09",
+  "section": "s2_week2",
+  "area": "appointments",
+  "workflow": "isolation",
+  "check": "another organisation cannot change the appointment (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-K01",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "assign",
+  "check": "owner must work at the task's facility (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 Owner and backup must work at this facility."
+ },
+ {
+  "id": "W2-K02",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "assign",
+  "check": "backup must differ from owner (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 The backup must be a different person."
+ },
+ {
+  "id": "W2-K03",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "assign",
+  "check": "assign owner + backup",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-K04",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "worklist",
+  "check": "the task appears in the owner's 'mine' worklist",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-K05",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "attempt",
+  "check": "record an attempt with a barrier (awaiting patient)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-K06",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "close",
+  "check": "close with a distinct outcome (UNREACHABLE)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-K07",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "transitions",
+  "check": "closing a closed task is refused (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 Cannot change from COMPLETED to COMPLETED."
+ },
+ {
+  "id": "W2-K08",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "isolation",
+  "check": "facility A2 cannot act on facility A's task (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-K09",
+  "section": "s2_week2",
+  "area": "tasks",
+  "workflow": "persistence",
+  "check": "DB: closure recorded with outcome, reason and closed_at",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-F01",
+  "section": "s2_week2",
+  "area": "files",
+  "workflow": "upload",
+  "check": "upload a synthetic PDF for the mother",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-F02",
+  "section": "s2_week2",
+  "area": "files",
+  "workflow": "validation",
+  "check": "a non-PDF/JPEG/PNG upload is refused (415)",
+  "status": "PASS",
+  "evidence": "HTTP 415 Only PDF, JPEG and PNG files are accepted."
+ },
+ {
+  "id": "W2-F03",
+  "section": "s2_week2",
+  "area": "files",
+  "workflow": "download",
+  "check": "download returns the same bytes",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-F04",
+  "section": "s2_week2",
+  "area": "files",
+  "workflow": "isolation",
+  "check": "another organisation cannot download it (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-I01",
+  "section": "s2_week2",
+  "area": "reports",
+  "workflow": "request",
+  "check": "request an investigation",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-I02",
+  "section": "s2_week2",
+  "area": "reports",
+  "workflow": "received",
+  "check": "record the report received with its file",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-I03",
+  "section": "s2_week2",
+  "area": "reports",
+  "workflow": "roles",
+  "check": "nurse cannot mark a report reviewed (clinician only)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-I04",
+  "section": "s2_week2",
+  "area": "reports",
+  "workflow": "review",
+  "check": "doctor marks the report reviewed",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-I05",
+  "section": "s2_week2",
+  "area": "reports",
+  "workflow": "validation",
+  "check": "an unknown step is refused (404/422)",
+  "status": "PASS",
+  "evidence": "HTTP 404 Not found"
+ },
+ {
+  "id": "W2-B01",
+  "section": "s2_week2",
+  "area": "observations",
+  "workflow": "record",
+  "check": "record a raw measurement (stored as text, not interpreted)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-B02",
+  "section": "s2_week2",
+  "area": "observations",
+  "workflow": "roles",
+  "check": "ASHA cannot enter a clinician finding (403)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-B03",
+  "section": "s2_week2",
+  "area": "observations",
+  "workflow": "correct",
+  "check": "correction supersedes; the original value is kept",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-B04",
+  "section": "s2_week2",
+  "area": "observations",
+  "workflow": "persistence",
+  "check": "DB: both values exist; the old one is superseded",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-X01",
+  "section": "s2_week2",
+  "area": "prescriptions",
+  "workflow": "record",
+  "check": "record a prescription from a document (unreviewed)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-X02",
+  "section": "s2_week2",
+  "area": "prescriptions",
+  "workflow": "roles",
+  "check": "nurse cannot transcribe/confirm (clinician only)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-X03",
+  "section": "s2_week2",
+  "area": "prescriptions",
+  "workflow": "validation",
+  "check": "UNCLEAR with instruction text is refused (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body'], 'msg': 'Value error, an unclear instruction cannot carry text or a reminder', "
+ },
+ {
+  "id": "W2-X04",
+  "section": "s2_week2",
+  "area": "prescriptions",
+  "workflow": "review",
+  "check": "doctor flags UNCLEAR; review work is opened",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-L01",
+  "section": "s2_week2",
+  "area": "local contacts",
+  "workflow": "create",
+  "check": "create a local service contact",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-L02",
+  "section": "s2_week2",
+  "area": "local contacts",
+  "workflow": "verify",
+  "check": "verify the contact",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-L03",
+  "section": "s2_week2",
+  "area": "local contacts",
+  "workflow": "isolation",
+  "check": "another organisation's list does not include it",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-E01",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "roles",
+  "check": "nurse cannot create a referral (clinician chooses destination/urgency)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can do this."
+ },
+ {
+  "id": "W2-E02",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "create",
+  "check": "doctor creates a referral with an owner",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-E03",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "transitions",
+  "check": "skipping to FOLLOW_UP_COMPLETED is refused (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 Cannot change from SENT to FOLLOW_UP_COMPLETED."
+ },
+ {
+  "id": "W2-E04",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "lifecycle",
+  "check": "SENT -> CONTACTED -> ATTENDED -> ADVICE_RECEIVED",
+  "status": "PASS",
+  "evidence": "200,200,200"
+ },
+ {
+  "id": "W2-E05",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "follow-up",
+  "check": "returned advice opens follow-up work",
+  "status": "PASS",
+  "evidence": "4 open tasks"
+ },
+ {
+  "id": "W2-E06",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "validation",
+  "check": "closing without a reason is refused (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body'], 'msg': 'Value error, closing needs a reason, and only closing takes one', 'inp"
+ },
+ {
+  "id": "W2-E07",
+  "section": "s2_week2",
+  "area": "referrals",
+  "workflow": "lifecycle",
+  "check": "follow-up completed",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-N01",
+  "section": "s2_week2",
+  "area": "next action",
+  "workflow": "read",
+  "check": "next-action loads (one next step, no clinical advice)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-N02",
+  "section": "s2_week2",
+  "area": "next action",
+  "workflow": "isolation",
+  "check": "another organisation cannot read it (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-H01",
+  "section": "s2_week2",
+  "area": "birth plan",
+  "workflow": "read",
+  "check": "birth plan loads",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-H02",
+  "section": "s2_week2",
+  "area": "birth plan",
+  "workflow": "roles",
+  "check": "coordinator cannot choose the referral site (clinician only)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a clinician can choose the referral site."
+ },
+ {
+  "id": "W2-H03",
+  "section": "s2_week2",
+  "area": "birth plan",
+  "workflow": "edit",
+  "check": "coordinator records place, companion and transport",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-H04",
+  "section": "s2_week2",
+  "area": "birth plan",
+  "workflow": "verify",
+  "check": "staff verify the plan with the family",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-H05",
+  "section": "s2_week2",
+  "area": "birth plan",
+  "workflow": "family report",
+  "check": "family 'need help' report recorded",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-H06",
+  "section": "s2_week2",
+  "area": "urgent help",
+  "workflow": "public",
+  "check": "public urgent-help page by facility (no sign-in)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-H07",
+  "section": "s2_week2",
+  "area": "urgent help",
+  "workflow": "privacy",
+  "check": "public urgent help never returns patient data",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-C01",
+  "section": "s2_week2",
+  "area": "caregiver",
+  "workflow": "consent",
+  "check": "a grant without the mother's consent is refused",
+  "status": "PASS",
+  "evidence": "HTTP 422 Record that the mother gave this consent herself, in front of you."
+ },
+ {
+  "id": "W2-C02",
+  "section": "s2_week2",
+  "area": "caregiver",
+  "workflow": "grant",
+  "check": "staff record a caregiver grant with consent and verification",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W2-C03",
+  "section": "s2_week2",
+  "area": "caregiver",
+  "workflow": "revoke",
+  "check": "revoke with a reason; grant kept as history",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-C04",
+  "section": "s2_week2",
+  "area": "caregiver",
+  "workflow": "isolation",
+  "check": "another organisation cannot list the grants (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W2-Z01",
+  "section": "s2_week2",
+  "area": "assessment",
+  "workflow": "record",
+  "check": "nurse records the initial assessment",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-Z02",
+  "section": "s2_week2",
+  "area": "assessment",
+  "workflow": "roles",
+  "check": "ASHA cannot record the clinical assessment (403)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a doctor, nurse or ANM can record the clinical assessment."
+ },
+ {
+  "id": "W2-Z03",
+  "section": "s2_week2",
+  "area": "assessment",
+  "workflow": "risk",
+  "check": "only a doctor records a risk status (recorded, never computed)",
+  "status": "PASS",
+  "evidence": "403/200"
+ },
+ {
+  "id": "W2-Z04",
+  "section": "s2_week2",
+  "area": "assessment",
+  "workflow": "labs",
+  "check": "lab result completed and verified",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-Z05",
+  "section": "s2_week2",
+  "area": "care team",
+  "workflow": "disabled",
+  "check": "a disabled account cannot join the care team (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 Choose a asha who works at this facility."
+ },
+ {
+  "id": "W2-Z06",
+  "section": "s2_week2",
+  "area": "care team",
+  "workflow": "assign",
+  "check": "assign ASHA and doctor (active, at the facility, fitting role)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W2-W01",
+  "section": "s2_week2",
+  "area": "handover",
+  "workflow": "move work",
+  "check": "coordinator hands an unavailable worker's open work to another",
+  "status": "PASS",
+  "evidence": "HTTP 200 {'owner_moved': 1, 'backup_moved': 0}"
+ },
+ {
+  "id": "W2-W02",
+  "section": "s2_week2",
+  "area": "handover",
+  "workflow": "validation",
+  "check": "handover to someone who does not work here is refused",
+  "status": "PASS",
+  "evidence": "HTTP 422 The new owner must work at this facility."
+ }
+]

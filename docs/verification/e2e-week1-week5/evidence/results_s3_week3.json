@@ -1,0 +1,443 @@
+[
+ {
+  "id": "W3-P01",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "preferences",
+  "check": "contact preferences readable (no consent yet)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-P02",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "consent",
+  "check": "no consent: a reminder is refused (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 Record her consent to WhatsApp messages first (Contact preferences)."
+ },
+ {
+  "id": "W3-P03",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "preferences",
+  "check": "safe hours must be given as a pair (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 Give both safe hours, start before end."
+ },
+ {
+  "id": "W3-P04",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "preferences",
+  "check": "record consent, safe hours, minimal detail (who/when recorded)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-P05",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "isolation",
+  "check": "another organisation cannot read the preferences (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-P06",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "templates",
+  "check": "approved (synthetic) templates listed for the organisation",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-Q01",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "queue",
+  "check": "reminder queued (QUEUED) with the minimal template",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W3-Q02",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "subject",
+  "check": "DB: the reminder is tagged as about the PREGNANCY (episode)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-Q03",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "worker",
+  "check": "the simulated worker submits it once",
+  "status": "PASS",
+  "evidence": "{'SUBMITTED': 1}"
+ },
+ {
+  "id": "W3-Q04",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "worker",
+  "check": "a second pass sends nothing more",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-H01",
+  "section": "s3_week3",
+  "area": "webhook",
+  "workflow": "verify",
+  "check": "subscription challenge answered with the right token",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-H02",
+  "section": "s3_week3",
+  "area": "webhook",
+  "workflow": "verify",
+  "check": "wrong verify token refused",
+  "status": "PASS",
+  "evidence": "HTTP 403 Forbidden"
+ },
+ {
+  "id": "W3-H03",
+  "section": "s3_week3",
+  "area": "webhook",
+  "workflow": "signature",
+  "check": "a badly signed webhook is refused and changes nothing",
+  "status": "PASS",
+  "evidence": "HTTP 401 Invalid signature"
+ },
+ {
+  "id": "W3-D01",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "callbacks",
+  "check": "delivered callback applied",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-D02",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "duplicate",
+  "check": "a duplicate callback is harmless",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-D03",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "ordering",
+  "check": "an older 'sent' arriving late never moves it backwards",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-D04",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "ordering",
+  "check": "read advances it",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-D05",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "early callback",
+  "check": "a callback for a not-yet-recorded id is held, not lost",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-D06",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "early callback",
+  "check": "when the submission is recorded, the held status is applied",
+  "status": "PASS",
+  "evidence": "DELIVERED"
+ },
+ {
+  "id": "W3-D07",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "failed",
+  "check": "a later 'failed' wins over delivered and is chased",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-F01",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "retry",
+  "check": "a transient provider error leaves it QUEUED for retry with backoff",
+  "status": "PASS",
+  "evidence": "QUEUED/RETRYING/1"
+ },
+ {
+  "id": "W3-F02",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "retry",
+  "check": "after the maximum attempts it is FAILED (no endless retry)",
+  "status": "PASS",
+  "evidence": "FAILED attempts=5"
+ },
+ {
+  "id": "W3-F03",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "unknown",
+  "check": "no answer from the provider gives UNKNOWN, never resent",
+  "status": "PASS",
+  "evidence": "UNKNOWN sends=1"
+ },
+ {
+  "id": "W3-F04",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "failures queue",
+  "check": "failed and unknown messages appear in the facility failures queue",
+  "status": "PASS",
+  "evidence": "3 items"
+ },
+ {
+  "id": "W3-F05",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "call instead",
+  "check": "each failed/unknown message got one 'call instead' task",
+  "status": "PASS",
+  "evidence": "2 tasks"
+ },
+ {
+  "id": "W3-F06",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "call instead",
+  "check": "'call instead' action is idempotent (still one task)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-F07",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "resolve",
+  "check": "a failure can be resolved and leaves the queue",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-F08",
+  "section": "s3_week3",
+  "area": "delivery",
+  "workflow": "isolation",
+  "check": "another organisation cannot see the failures queue (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-O01",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "opt-out",
+  "check": "staff record an opt-out",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-O02",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "opt-out",
+  "check": "a message queued before the opt-out is blocked at send time",
+  "status": "PASS",
+  "evidence": "BLOCKED/OPTED_OUT"
+ },
+ {
+  "id": "W3-O03",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "opt-out",
+  "check": "new messages are refused after opt-out (call instead)",
+  "status": "PASS",
+  "evidence": "HTTP 409 She has opted out of messages. Call her instead."
+ },
+ {
+  "id": "W3-N01",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "dedupe",
+  "check": "a repeated inbound webhook creates one inbox item",
+  "status": "PASS",
+  "evidence": "1 items"
+ },
+ {
+  "id": "W3-N02",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "shared phone",
+  "check": "a message from a shared number arrives UNLINKED (not auto-matched)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-N03",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "roles",
+  "check": "unlinked messages are visible to the coordinator, not to an ASHA",
+  "status": "PASS",
+  "evidence": "coord 1 / asha 0"
+ },
+ {
+  "id": "W3-N04",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "identity",
+  "check": "linking requires a recorded identity check (422 without)",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'missing', 'loc': ['body', 'identity_check'], 'msg': 'Field required', 'input': '[redacted]'}]"
+ },
+ {
+  "id": "W3-N05",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "identity",
+  "check": "coordinator links it after a call-back check",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-N06",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "ownership",
+  "check": "assign an owner and backup",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-N07",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "reply",
+  "check": "the owner replies inside the 24h window (queued as TEXT about the MOTHER)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-N08",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "reply",
+  "check": "DB: reply row is TEXT, subject MOTHER",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-N09",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "reply",
+  "check": "the simulated worker sends the reply",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-N10",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "close",
+  "check": "close with an outcome",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-N11",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "isolation",
+  "check": "another organisation cannot open the item (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-N12",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "summary",
+  "check": "inbox summary loads",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-M01",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "media",
+  "check": "the voice note is fetched (simulated) and stored",
+  "status": "PASS",
+  "evidence": "fetched=1 state=STORED"
+ },
+ {
+  "id": "W3-M02",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "media",
+  "check": "an authorised coordinator plays it back",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-M03",
+  "section": "s3_week3",
+  "area": "inbox",
+  "workflow": "media",
+  "check": "another organisation cannot download it (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W3-M04",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "history",
+  "check": "the person's message history lists sent messages",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-O04",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "opt-out",
+  "check": "an inbound STOP is accepted",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W3-O05",
+  "section": "s3_week3",
+  "area": "messaging",
+  "workflow": "opt-out",
+  "check": "inbound STOP from a SHARED phone opts out the person(s) on that number",
+  "status": "PASS",
+  "evidence": "opted_out=True (the number is shared by two synthetic mothers; behaviour per F020 is recorded as observed)"
+ }
+]

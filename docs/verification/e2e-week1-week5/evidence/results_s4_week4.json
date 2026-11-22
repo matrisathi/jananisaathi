@@ -1,0 +1,614 @@
+[
+ {
+  "id": "W4-B01",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "roles",
+  "check": "ASHA cannot record a birth (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B02",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "isolation",
+  "check": "facility A2 / org B cannot record it (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B03",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "record",
+  "check": "nurse records a twin birth",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-B04",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "twins",
+  "check": "two separate child records and persons, each linked to the mother and episode",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B05",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "idempotency",
+  "check": "retry with the same key returns the same twins (200)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B06",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "duplicate",
+  "check": "a second birth without the key is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B07",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "persistence",
+  "check": "DB: exactly 2 child rows and 2 outcome rows (no duplicates)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B08",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "AT15",
+  "check": "update one twin (name; date set unknown)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-B09",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "AT15",
+  "check": "the sibling is unchanged (version included)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-B10",
+  "section": "s4_week4",
+  "area": "birth",
+  "workflow": "correction",
+  "check": "birth correction keeps the earlier event as history",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-C01",
+  "section": "s4_week4",
+  "area": "children",
+  "workflow": "AT29",
+  "check": "child registered without episode, mother or date (nothing invented)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-C02",
+  "section": "s4_week4",
+  "area": "children",
+  "workflow": "links",
+  "check": "a mother/episode link must match the facility (valid link accepted)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-C03",
+  "section": "s4_week4",
+  "area": "children",
+  "workflow": "isolation",
+  "check": "registering a child at another organisation's facility is refused (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-C04",
+  "section": "s4_week4",
+  "area": "children",
+  "workflow": "search",
+  "check": "child list/search at the facility",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-D01",
+  "section": "s4_week4",
+  "area": "discharge",
+  "workflow": "roles",
+  "check": "nurse, coordinator and ASHA cannot discharge (doctor decision)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-D02",
+  "section": "s4_week4",
+  "area": "discharge",
+  "workflow": "AT16",
+  "check": "mother and twin A discharged on different dates",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-D03",
+  "section": "s4_week4",
+  "area": "discharge",
+  "workflow": "AT16",
+  "check": "twin B is not discharged by either",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-D04",
+  "section": "s4_week4",
+  "area": "discharge",
+  "workflow": "no metric",
+  "check": "metric-like fields are not part of a discharge (ignored, never stored)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-D05",
+  "section": "s4_week4",
+  "area": "discharge",
+  "workflow": "correction",
+  "check": "a correction supersedes and keeps the original",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L01",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "subjects",
+  "check": "queued messages carry their subject (PREGNANCY / MOTHER / CHILD / CHILD)",
+  "status": "PASS",
+  "evidence": "{'preg': 'PREGNANCY', 'mom': 'MOTHER', 'a': 'CHILD', 'b': 'CHILD'}"
+ },
+ {
+  "id": "W4-L02",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "report",
+  "check": "an ASHA reports a neonatal loss for twin A; pause starts at once",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-L03",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "scope",
+  "check": "only twin A's message is BLOCKED; pregnancy, mother and twin B stay QUEUED",
+  "status": "PASS",
+  "evidence": "{'preg': 'QUEUED', 'mom': 'QUEUED', 'a': 'BLOCKED', 'b': 'QUEUED'}"
+ },
+ {
+  "id": "W4-L04",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "send",
+  "check": "the simulated worker sends the other three; twin A's is never sent",
+  "status": "PASS",
+  "evidence": "{'preg': 'SUBMITTED', 'mom': 'SUBMITTED', 'a': 'BLOCKED', 'b': 'SUBMITTED'}"
+ },
+ {
+  "id": "W4-L05",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "send-time check",
+  "check": "a raced/retried message about twin A is blocked inside the send transaction",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L06",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "enqueue",
+  "check": "queueing anything new about twin A is refused (409)",
+  "status": "PASS",
+  "evidence": "HTTP 409 Messages about this are paused after a reported loss."
+ },
+ {
+  "id": "W4-L07",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "duplicate",
+  "check": "a repeated report returns the same open report (200), one pause",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L08",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "failures",
+  "check": "a paused message is not offered as a failure to chase",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L09",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "confirm",
+  "check": "nurse cannot confirm the outcome (doctor only)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L10",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "confirm",
+  "check": "confirming needs the confirmed outcome and its source (422) \u2014 there is no free-text note field",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body'], 'msg': 'Value error, confirming needs the confirmed outcome and its source', '"
+ },
+ {
+  "id": "W4-L11",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "confirm",
+  "check": "doctor confirms; the pause stays active",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-L12",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "lift",
+  "check": "nurse cannot resume messages (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L13",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "lift",
+  "check": "doctor lifts the pause; earlier paused messages stay BLOCKED (nothing re-sent)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L14",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "audit",
+  "check": "loss/confirm/lift audited, scoped to org A, with no names",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-L15",
+  "section": "s4_week4",
+  "area": "loss",
+  "workflow": "pregnancy",
+  "check": "a pregnancy-level loss pauses pregnancy messages; the mother's own reminder continues",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F01",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "missed",
+  "check": "a missed maternal contact creates exactly one follow-up task (repeat is a no-op)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F02",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "independent",
+  "check": "twin B's contact completes independently of the mother's missed one",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-F03",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "owners",
+  "check": "a contact owner must work at the facility (A2 nurse refused, 422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F04",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "owners",
+  "check": "a disabled account cannot own a contact (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F05",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "idempotency",
+  "check": "keyed contact create returns the same contact on retry",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F06",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "cancel",
+  "check": "cancel with a reason",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-F07",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "caseload",
+  "check": "the ASHA's caseload lists her own open contacts only",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-F08",
+  "section": "s4_week4",
+  "area": "follow-up",
+  "workflow": "worklist",
+  "check": "the missed-contact task appears on /tasks with the mother as subject",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T01",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "destinations",
+  "check": "destinations list only facilities of the same organisation",
+  "status": "PASS",
+  "evidence": "['Synthetic Verify Facility A2 f7fe']"
+ },
+ {
+  "id": "W4-T02",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "roles",
+  "check": "an ASHA cannot start a transfer (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T03",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "cross-org",
+  "check": "transfer to another organisation is refused (422)",
+  "status": "PASS",
+  "evidence": "HTTP 422 Choose another facility of your organisation."
+ },
+ {
+  "id": "W4-T04",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "request",
+  "check": "transfer requested; pending",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-T05",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "pending",
+  "check": "while pending: sender keeps access; receiver cannot open the record",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T06",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "incoming",
+  "check": "the named receiver sees the request (name + counts only)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T07",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "roles",
+  "check": "an A2 ASHA who is not the named owner cannot accept (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T08",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "duplicate",
+  "check": "a second pending transfer for the same child is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T09",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "accept",
+  "check": "the named receiver accepts; open work moves",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-T10",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "dates",
+  "check": "moved tasks keep their original due dates; now at A2 with the receiver as owner",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T11",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "access",
+  "check": "after acceptance: receiver opens the child; the sender cannot",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T12",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "idempotency",
+  "check": "accepting again is a no-op (200, same counts)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T13",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "sibling",
+  "check": "twin A stays at facility A",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T14",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "decline",
+  "check": "a declined transfer moves nothing (sender keeps the record)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-T15",
+  "section": "s4_week4",
+  "area": "transfer",
+  "workflow": "cancel",
+  "check": "the sender can cancel a pending transfer",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-R01",
+  "section": "s4_week4",
+  "area": "readmission",
+  "workflow": "roles",
+  "check": "nurse cannot record a readmission (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-R02",
+  "section": "s4_week4",
+  "area": "readmission",
+  "workflow": "history",
+  "check": "doctor records it; earlier discharges remain unchanged",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-P01",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "routing",
+  "check": "a concern cannot be routed to an ASHA (422)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-P02",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "record",
+  "check": "ASHA routes a private concern to the coordinator",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W4-P03",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "privacy",
+  "check": "the ASHA (not the owner) sees only a hidden count, never the text",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-P04",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "routing",
+  "check": "the coordinator sees it in 'mine'",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-P05",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "close",
+  "check": "the owner closes it with an outcome",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W4-P06",
+  "section": "s4_week4",
+  "area": "concerns",
+  "workflow": "audit",
+  "check": "concern audit rows hold neither the text nor the category",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-N01",
+  "section": "s4_week4",
+  "area": "family planning",
+  "workflow": "roles",
+  "check": "ASHA and coordinator cannot record or read FP notes (403)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-N02",
+  "section": "s4_week4",
+  "area": "family planning",
+  "workflow": "record",
+  "check": "nurse records an administrative FP note; doctor reads it",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W4-V01",
+  "section": "s4_week4",
+  "area": "postpartum view",
+  "workflow": "read",
+  "check": "the mother's 'Birth and after' view lists her own records and visible children",
+  "status": "PASS",
+  "evidence": "children shown=1 (twin B moved)"
+ }
+]

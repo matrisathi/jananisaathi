@@ -1,0 +1,131 @@
+# Baseline snapshot 2026-11-22T17:11:39+05:30
+branch: w4/sg4-sg5-part1
+HEAD: b29c48a5eee2125e9e35ac2f7738e8fb1a57f6d2
+status-md5: 9ad4892012e180eff96eda1f02b27dee
+ M apps/api/app/api/routers/care.py
+ M apps/api/app/domain/permissions.py
+ M apps/api/app/main.py
+ M apps/api/app/models/__init__.py
+ M apps/api/app/models/care.py
+ M apps/api/app/models/messaging.py
+ M apps/api/app/models/pregnancy.py
+ M apps/api/app/schemas/care.py
+ M apps/api/app/services/messaging/outbox.py
+ M apps/api/tests/test_db_grants.py
+ M apps/api/tests/test_permissions.py
+ M apps/web/src/App.tsx
+ M apps/web/src/api/client.ts
+ M apps/web/src/components/care/TaskList.tsx
+ M apps/web/src/lib/nav.test.ts
+ M apps/web/src/lib/nav.ts
+ M apps/web/src/lib/worklist.test.ts
+ M apps/web/src/lib/worklist.ts
+ M apps/web/src/locales/en.json
+ M apps/web/src/main.tsx
+ M apps/web/src/pages/Overview.tsx
+ M apps/web/src/pages/PregnancyView.tsx
+ M docs/delivery/phases.md
+ M docs/delivery/progress.md
+?? apps/api/alembic/versions/1a2b3c4d5e01_sg4_birth_children_and_per_subject_.py
+?? apps/api/alembic/versions/2b3c4d5e6f02_sg5_child_care_content_sync.py
+?? apps/api/app/api/routers/birth.py
+?? apps/api/app/api/routers/child_care.py
+?? apps/api/app/api/routers/content.py
+?? apps/api/app/api/routers/sync.py
+?? apps/api/app/models/birth.py
+?? apps/api/app/models/child_care.py
+?? apps/api/app/schemas/birth.py
+?? apps/api/app/schemas/child_care.py
+?? apps/api/app/services/content_service.py
+?? apps/api/app/services/guardian_access.py
+?? apps/api/app/services/message_pause.py
+?? apps/api/tests/e2e/
+?? apps/api/tests/test_sg4_birth.py
+?? apps/api/tests/test_sg5_child_care.py
+?? apps/web/public/
+?? apps/web/src/api/birth.ts
+?? apps/web/src/api/childCare.ts
+?? apps/web/src/components/birth/
+?? apps/web/src/components/child/
+?? apps/web/src/lib/offline/
+?? apps/web/src/pages/ChildView.tsx
+?? apps/web/src/pages/ChildrenPage.tsx
+?? apps/web/src/pages/ContentPage.tsx
+?? apps/web/src/pages/FieldVisits.tsx
+?? apps/web/src/pages/Transfers.tsx
+?? docs/decisions/M026-pause-transfer.md
+?? docs/delivery/test-scripts/SG4.md
+?? docs/development/
+?? docs/verification/
+## file hashes
+1e3971ac4a846c04a4086d375b99b70815210bfbe5865da5d0d856daa461ead1 *apps/api/alembic/versions/1a2b3c4d5e01_sg4_birth_children_and_per_subject_.py
+445146ac2b0690b8780bedbc9d5d7105a4e81a5a18e772cfe3b6d187bb27543a *apps/api/alembic/versions/2b3c4d5e6f02_sg5_child_care_content_sync.py
+ef19deb10e63030c59a1bcce314d5f8dd853643724751eb2cb48d5a0837d6c8d *apps/api/app/api/routers/birth.py
+66d836ab2c8ce8835e25900fbe5b5681371cc126426e0e49b6ee1b0c8ca52494 *apps/api/app/api/routers/care.py
+dd9e505fa8b93d6b1602e99395dad53e52cbe0aaeb121659eae5d542bb9ac2c2 *apps/api/app/api/routers/child_care.py
+3babbe71de3dd1c8d45ef961958e7290f273e93c55ed67269e88d79499b14b2e *apps/api/app/api/routers/content.py
+19a72c8c59efe8bea6214dd445e084ac3cb5d1d189bfefa169170a839231697d *apps/api/app/api/routers/sync.py
+2f6a25d51467a7265731d366e6221d23796cf86fddce5fd272eba2e7fabf9d1a *apps/api/app/domain/permissions.py
+b0806ed708dbdcc857a3efff8553e4f0baaacff0718069f3f287ebb2770ae08b *apps/api/app/main.py
+b875a3db2ebad533b55ef13e1f39ddf7ab758cffeac885fccf2ed8b4dac316ea *apps/api/app/models/__init__.py
+5f338e83c8ff38713460c3b93ff9841a6b1fc28bd2cc7c2e5090061c01561e98 *apps/api/app/models/birth.py
+33b6db7a16fec121b451eeaeb497c0a63c4ae13f537e70b4cab803c6ff5e7b66 *apps/api/app/models/care.py
+03dfd3976eedb0a492e3ff2f84fd2a216e6fe1338726624cd19b85c21599903d *apps/api/app/models/child_care.py
+865a415db2b0c72d49584e15ac2731566a3991d581df9ac70a360edade6ed488 *apps/api/app/models/messaging.py
+7a0decd943679d1d0c2251801118e404accc34cd75eefa588b2967ed5b684a29 *apps/api/app/models/pregnancy.py
+6babbc4302b844fe833b3ac54fbc64d68078610d0828d462bbc177e48a53e04f *apps/api/app/schemas/birth.py
+a36f5b6c7efe802a841bd490fd7cb2d7ca5e35521c6116dee536629a167e5c5f *apps/api/app/schemas/care.py
+4d5babf1e69400502c1a7de6240e37ac94d1439aff820ddd27bf7373c0d9c24e *apps/api/app/schemas/child_care.py
+d9a764496423e18320dcc4788bf72137358fab4c78d01a3ed78b93d19758e58d *apps/api/app/services/content_service.py
+5a9c04d64a52e6391e74fb498c39663c7ad29d15e577df237a73cf8f39d02216 *apps/api/app/services/guardian_access.py
+7a882dcd73d4527bf9d93cf0e81b2e41bec611fe849b1d2634405796d3e2c9e0 *apps/api/app/services/message_pause.py
+d6d6a791b35858a93b407d84c6ca3291300cf3d066895d3bc47c9502466d3fb7 *apps/api/app/services/messaging/outbox.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *apps/api/tests/e2e/__init__.py
+57a567fec7987f08e15d6898c3fbc850338e81d39d3d964b8c2772562a301024 *apps/api/tests/e2e/run_e2e_demo.py
+17644551657edcab251011696d1d31b79010537687de8e3930580fce1b66e263 *apps/api/tests/test_db_grants.py
+3b2a4aa738dc079d9609ee0296834be5bbfbb6b3988d298cb7ef1bc167f85104 *apps/api/tests/test_permissions.py
+a890af0a50d81a26990a6ae06881ad4b2554d658f136144d13c5e59557a08787 *apps/api/tests/test_sg4_birth.py
+b477a1a85b65e881e9fbb19d5196189909d03422eab4155e9c20e81e1a9be628 *apps/api/tests/test_sg5_child_care.py
+91694fd1e2eff4cd07260d4de06602fb80488e13db64f2e64b29c5671bc9c93a *apps/web/public/sw.js
+ce4bed679bd6a0ecb5e7c7ef30cbf3694a217bde9686010dd9fac24c1798e350 *apps/web/src/App.tsx
+283151583497c23e7252ff06de2730b336a861ad514ebbc0eb26734cf49c7a8d *apps/web/src/api/birth.ts
+13f23e54a9c781a7bcea3ef0172335f92eaa618605783f924fcb9c5a01677559 *apps/web/src/api/childCare.ts
+edd81dbf84dfaa33872676f72f68807221179f753e839499f131e5a5134bb568 *apps/web/src/api/client.ts
+00dcd76a2a4017a07724725727bc3b103d9eaa288b3a7f10803f52cc7c62a881 *apps/web/src/components/birth/PostpartumPanel.tsx
+acad07f269bae92767b295e1839407896b3da7dfe4006973b40fc98815e8ccd7 *apps/web/src/components/birth/SubjectCards.tsx
+1518da096bacdbd6a4830311b1a0957d888a312d9053bf988f6fa1d288b065fc *apps/web/src/components/birth/shared.test.ts
+9fcdf40c7cee8f7ee5621929b2a280e295df8687cd5f29a78676c46a201f1f37 *apps/web/src/components/birth/shared.tsx
+323ca604d3e27a94547ea53dbc3018340b0dc4ce1e56f26e2157d97aa2f44ba7 *apps/web/src/components/care/TaskList.tsx
+1b8c28e8a4127f4d5eef5f5acfa270a0ae6c33f53545bd342243cd97a1e08082 *apps/web/src/components/child/ChildCarePanel.tsx
+1953f7dcc2e967acf9de69b1d06aeb26c92510cab43c10cfe33ccc940545cf8e *apps/web/src/lib/nav.test.ts
+054a62d73afc11993520d9a74d8b475b6b2b5fdb3d3f906cb6830a846b567ab4 *apps/web/src/lib/nav.ts
+a307eeaa244fb8f733655f4ad9b1399270ea4e8f8cab96fac5be0dcc39f84d77 *apps/web/src/lib/offline/drafts.test.ts
+9ce101023d50195efab181ec04e5408352c7332d16214698f63672b80875bc6c *apps/web/src/lib/offline/drafts.ts
+201d44ada5666da2d84a5cd4a19454ab1dc13726b48b0a60da98afd7c09ded40 *apps/web/src/lib/worklist.test.ts
+da8e5154337e111114399d387205a31babf4a6662cb3a2e238834e8be23f1107 *apps/web/src/lib/worklist.ts
+3d1d55afcc815eac0174f3b3c076a0918df42c0d62c46c6a3a5c23f9fec22eab *apps/web/src/locales/en.json
+93ca5a4b6bde7e467f043588332d990624e45a21cbd181198a517341923e671c *apps/web/src/main.tsx
+89c10001723df75421d16df02ab947c3348aec50a799421af91562b9900d4267 *apps/web/src/pages/ChildView.tsx
+e32dcfd9fbf0b73a00713350996a0b30e7b4cf8cf90db1ea4c0238de7fc470cd *apps/web/src/pages/ChildrenPage.tsx
+bc1a48bcc9bb0852c492016d942fad01129dc5616cf5a26a5572e2cfa65fe283 *apps/web/src/pages/ContentPage.tsx
+77d69b445ee1de8d36e6e30b512895ebae303df63b5d2ee2a2810876ee93d006 *apps/web/src/pages/FieldVisits.tsx
+459b14bfffa11a6829cdeced53b0b167096ce1083afca5145bfe73ca4a666805 *apps/web/src/pages/Overview.tsx
+8d50af5cbbd0146778a317b04cb57a28912c227fb35e5931ffc0f473b40acc13 *apps/web/src/pages/PregnancyView.tsx
+3a54efb17b50fa0eb895da3f4bd2d26b66ba00ee1236e490e49b9ba851ad77bf *apps/web/src/pages/Transfers.tsx
+7bfc49d4daeb0de55e413184683a837af3f74df051096f2c97b65ac76675d224 *docs/decisions/M026-pause-transfer.md
+178f5fa2c9a24327838c93cb118e6344e9c80b83cd04493fd56551ea68d5e430 *docs/delivery/phases.md
+e81e669e567a6e99d1f47b0bceb5ade4cfa9494b5bf27d9f50ec059f6e52c073 *docs/delivery/progress.md
+663b396332808a1593009f06f7e25fb2ed512d608d84f860a3476fd1dd1ab049 *docs/delivery/test-scripts/SG4.md
+db8b36ce3e26409568be13a2b7704173e577c967770c4fb1400b907cac7a1f2f *docs/development/week4-week5/CHANGE_INVENTORY.md
+aefc21cc43c0216f39b141bb407c2c5b2f0063098a49c6a33b1316decfc170fc *docs/development/week4-week5/END_TO_END_DEMO_GUIDE.md
+3cac346cb9903f9ccf4f487580006ee1be3103dc88333d1d4c9441b2018175eb *docs/development/week4-week5/FINAL_STATUS.md
+61b8a27d60ec15147135ff8d202055b53b156d28b2b5b9e3baa0d7e923c277a2 *docs/development/week4-week5/IMPLEMENTATION_PLAN.md
+7a6cb37afa9875b296d1a9413f5882117af8c82018794c2b0f3107b33dd57826 *docs/development/week4-week5/OFFLINE_SYNC_DESIGN.md
+1bad62d9143162b8942603ff8a1d18a23629eafbf10e4578a149c345a5422707 *docs/development/week4-week5/REMAINING_GAPS_AND_RISKS.md
+2c49f56728e221891ba13ddae62cf31286ae75d68c5c2c9ebe833d8b11ef6d07 *docs/development/week4-week5/TRACKER_VERIFICATION_MATRIX.md
+45edc9f068dcfbc4d8d9ea0eac7180954e81a9ef3a988f76432afab85c90229c *docs/development/week4-week5/WEEK4_IMPLEMENTATION_REPORT.md
+2484a4dab588f0225d66d0ad6e54995aeddafb426891ac67c4ad5ea7a2a5a904 *docs/development/week4-week5/WEEK4_REVIEW_CHECKLIST.md
+c3011801d359d1982b75189d0cc131e97b69fff1b1aa38399a2dbde47b40db53 *docs/development/week4-week5/WEEK4_TEST_EVIDENCE.md
+1f398f69663702af05a95aaa19c6f0572f6bbfef4ba0adefa2b368e54fcb327e *docs/development/week4-week5/WEEK5_IMPLEMENTATION_REPORT.md
+7d3043edba207eb0bd79b088a5a151072a997498b88a5f176f386b9535db084f *docs/development/week4-week5/WEEK5_TEST_EVIDENCE.md
+8da7f60110ae468d3c7a68683c0b872cbd8aa541eb746b86b18a210f76c962eb *docs/verification/e2e-week1-week5/evidence/baseline_snapshot.txt

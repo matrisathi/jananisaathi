@@ -1,0 +1,38 @@
+[
+ {
+  "id": "S0-1",
+  "section": "s0_setup",
+  "area": "setup",
+  "workflow": "seed",
+  "check": "seeded users sign in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "S0-2",
+  "section": "s0_setup",
+  "area": "setup",
+  "workflow": "admin",
+  "check": "org admin creates facility A2 via API",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "S0-3",
+  "section": "s0_setup",
+  "area": "setup",
+  "workflow": "admin",
+  "check": "org admin creates 7 synthetic staff accounts via API",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "S0-4",
+  "section": "s0_setup",
+  "area": "setup",
+  "workflow": "migrator",
+  "check": "org B (facility, coordinator, nurse, admin), disabled account, messaging channel + test templates",
+  "status": "PASS",
+  "evidence": "migrator-only setup (no API exists); recorded as setup, not verification"
+ }
+]

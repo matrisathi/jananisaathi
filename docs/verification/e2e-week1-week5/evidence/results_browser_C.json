@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UI-S01",
+  "section": "browser",
+  "area": "offline sync",
+  "workflow": "browser",
+  "check": "on reconnect the draft is sent automatically and marked 'Sent'",
+  "status": "PASS",
+  "evidence": "[{\"op\":\"ed51a45a-573d-4c25-9be2-2ea5cda31fea\",\"owner\":\"bdf0f9e1-25ea-496c-a0a9-cdf3d73d134b\",\"state\":\"synced\",\"contact\":\"8c3d393a-86ca-4c11-b7bc-ed80923eaaac\",\"attempts\":2}]screenshots/S01-synced.png"
+ },
+ {
+  "id": "UI-S02",
+  "section": "browser",
+  "area": "offline sync",
+  "workflow": "browser",
+  "check": "'Send now' again does not resend a synced draft; the server shows ONE completed visit",
+  "status": "PASS",
+  "evidence": "attempts before/after Send now=2/2 server=COMPLETED (server ledger count checked separately)"
+ },
+ {
+  "id": "UI-S03",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "signing out with an unsent draft shows the warning, then deletes this user's local drafts",
+  "status": "PASS",
+  "evidence": "unsent=1 warned=true left=0 dialog=\"1 visit draft(s) on this phone were not sent. Signing out deletes them. Cancel t\""
+ },
+ {
+  "id": "UI-S04",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the next user (ANM) on the same browser sees no drafts from the previous user",
+  "status": "PASS",
+  "evidence": "screenshots/S04-next-user.png"
+ }
+]

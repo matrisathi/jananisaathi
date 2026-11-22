@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UI-O06",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "with the web and API servers stopped, a reload of /field-visits is served from the service worker",
+  "status": "FAIL",
+  "evidence": "screenshots/O06-offline-reload.png"
+ },
+ {
+  "id": "UI-O07",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the app shows the offline state honestly",
+  "status": "FAIL",
+  "evidence": ""
+ },
+ {
+  "id": "UI-O08",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "an offline visit draft is created and stored in IndexedDB as 'pending' for this worker",
+  "status": "FAIL",
+  "evidence": "[]"
+ },
+ {
+  "id": "UI-O09",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "after another offline reload the draft is still there",
+  "status": "FAIL",
+  "evidence": "screenshots/O09-offline-draft-after-reload.png"
+ }
+]

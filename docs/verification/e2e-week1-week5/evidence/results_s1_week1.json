@@ -1,0 +1,614 @@
+[
+ {
+  "id": "W1-A01",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "unauthenticated /auth/me is refused",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-A02",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "wrong password is refused (401) with a generic message",
+  "status": "PASS",
+  "evidence": "HTTP 401 Invalid username or password"
+ },
+ {
+  "id": "W1-A02b",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "an unknown username gets the identical response (no account enumeration)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-A03",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "login without the CSRF header is refused (403)",
+  "status": "PASS",
+  "evidence": "HTTP 403 Missing or invalid CSRF header"
+ },
+ {
+  "id": "W1-A04",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "a disabled account cannot sign in",
+  "status": "PASS",
+  "evidence": "HTTP 401"
+ },
+ {
+  "id": "W1-A05",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "repeated failures stay a generic 401 (no lockout oracle)",
+  "status": "PASS",
+  "evidence": "codes=[401, 401, 401, 401, 401, 401]"
+ },
+ {
+  "id": "W1-A05b",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "login",
+  "check": "after the limit, attempts are recorded as throttled (server-side)",
+  "status": "PASS",
+  "evidence": "throttled flags=[False, False, False, False, False, True]"
+ },
+ {
+  "id": "W1-A06",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "session",
+  "check": "valid login sets a session; /auth/me returns memberships with capabilities",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-A07",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "session",
+  "check": "session cookies are present (httpOnly is set server-side; JS never reads tokens)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-A08",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "session",
+  "check": "refresh rotates the session",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-A09",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "session",
+  "check": "logout ends the session (next /auth/me is 401)",
+  "status": "PASS",
+  "evidence": "logout 204, me 401"
+ },
+ {
+  "id": "W1-A10",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "roles",
+  "check": "an account with no facility membership signs in but sees no facilities",
+  "status": "PASS",
+  "evidence": "memberships=[]"
+ },
+ {
+  "id": "W1-A11",
+  "section": "s1_week1",
+  "area": "auth",
+  "workflow": "roles",
+  "check": "no-membership account gets an empty worklist",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-R01",
+  "section": "s1_week1",
+  "area": "roles",
+  "workflow": "capabilities",
+  "check": "doctor holds clinical capabilities; ASHA does not",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-R02",
+  "section": "s1_week1",
+  "area": "roles",
+  "workflow": "capabilities",
+  "check": "ANM has the same capabilities as nurse (M008 default)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-R03",
+  "section": "s1_week1",
+  "area": "roles",
+  "workflow": "capabilities",
+  "check": "ASHA lacks facility-level birth/transfer/guardian verification",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-R04",
+  "section": "s1_week1",
+  "area": "roles",
+  "workflow": "admin",
+  "check": "org admin is a separate grant (admin1 has no facility membership)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-M01",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "staff list",
+  "check": "org admin lists organisation staff",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-M02",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "isolation",
+  "check": "org admin cannot list another organisation's staff (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-M03",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "isolation",
+  "check": "a coordinator (not an org admin) cannot open the admin staff list",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-M04",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "org admin grants a membership at another facility",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-M05",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "org admin cannot grant themself a clinical membership (self-grant refused)",
+  "status": "PASS",
+  "evidence": "HTTP 403 You cannot give yourself access or change your own role. Ask another administrator of this organisation."
+ },
+ {
+  "id": "W1-M06",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "a disabled account cannot be granted a membership",
+  "status": "PASS",
+  "evidence": "HTTP 409 This account is disabled."
+ },
+ {
+  "id": "W1-M07",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "org admin changes a role",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-M08",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "org admin revokes a membership (row kept, not deleted)",
+  "status": "PASS",
+  "evidence": "HTTP 204"
+ },
+ {
+  "id": "W1-M09",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "membership",
+  "check": "DB: revoked membership kept with revoked_at set",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-M10",
+  "section": "s1_week1",
+  "area": "admin",
+  "workflow": "isolation",
+  "check": "org admin cannot grant at another organisation's facility",
+  "status": "PASS",
+  "evidence": "HTTP 404 Not found"
+ },
+ {
+  "id": "W1-G01",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "save a server-side registration draft",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-G02",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "update the draft (version-checked)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-G03",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "stale draft update is refused (409)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G04",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "another staff member cannot open the draft (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G05",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "author lists own drafts",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G06",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "register",
+  "check": "register a mother with a draft (201)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-G07",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "idempotency",
+  "check": "replay with the same Idempotency-Key returns the same record",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-G08",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "drafts",
+  "check": "completed draft is gone (404) after registration",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G09",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "dating",
+  "check": "provisional EDD from LMP is labelled awaiting a clinician",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G10",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "dating",
+  "check": "EDD = LMP + 280 (implementation rule D16)",
+  "status": "PASS",
+  "evidence": "2027-04-11"
+ },
+ {
+  "id": "W1-G11",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "persistence",
+  "check": "DB: person, active episode at facility A, phone normalised",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G12",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "unknown",
+  "check": "registration with unknown age, no phone and no LMP is accepted",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-G13",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "unknown",
+  "check": "unknown facts stay unknown (no EDD, no invented age; pending DATING_UNKNOWN, NO_PHONE)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-G14",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "validation",
+  "check": "missing identity is refused with a useful 422",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body'], 'msg': \"Value error, give the mother's details, or choose a mother already on "
+ },
+ {
+  "id": "W1-G15",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "validation",
+  "check": "invalid phone refused; 422 never echoes submitted values",
+  "status": "PASS",
+  "evidence": "HTTP 422 [{'type': 'value_error', 'loc': ['body', 'identity', 'phone'], 'msg': 'Value error, enter a 10-digit Indian mobile numbe"
+ },
+ {
+  "id": "W1-G16",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "roles",
+  "check": "ASHA may register (REGISTER_MOTHER is an everyday capability)",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-G17",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "roles",
+  "check": "ASHA sending a risk status is refused (403), not silently dropped",
+  "status": "PASS",
+  "evidence": "HTTP 403 Only a doctor can record the risk status."
+ },
+ {
+  "id": "W1-G18",
+  "section": "s1_week1",
+  "area": "registration",
+  "workflow": "isolation",
+  "check": "another organisation cannot register at facility A (404)",
+  "status": "PASS",
+  "evidence": "HTTP 404 Not found"
+ },
+ {
+  "id": "W1-D01",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "shared phone",
+  "check": "a second person with the same phone is registered separately",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-D02",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "shared phone",
+  "check": "search by phone returns both as separate rows (never merged)",
+  "status": "PASS",
+  "evidence": "2 rows"
+ },
+ {
+  "id": "W1-D03",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "search",
+  "check": "partial name search finds the mother",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-D04",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "isolation",
+  "check": "another organisation's search returns nothing for her phone",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-D05",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "isolation",
+  "check": "facility A2 (same org) search does not return facility A's mother",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-D06",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "one active pregnancy",
+  "check": "a second active pregnancy for the same mother is refused (409) and points to the active one",
+  "status": "PASS",
+  "evidence": "HTTP 409 {'message': 'She already has an active pregnancy record.', 'episode_id': 'ba78a08b-a9ba-4c4e-9fd8-0d8b7c154f2c'}"
+ },
+ {
+  "id": "W1-D07",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "legacy intake",
+  "check": "legacy person intake works and does not merge by phone",
+  "status": "PASS",
+  "evidence": "HTTP 201"
+ },
+ {
+  "id": "W1-D08",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "one active pregnancy",
+  "check": "legacy episode create; a second is refused (409)",
+  "status": "PASS",
+  "evidence": "201/409"
+ },
+ {
+  "id": "W1-D09",
+  "section": "s1_week1",
+  "area": "identity",
+  "workflow": "phone confirmation",
+  "check": "staff confirm the phone with the family",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-I01",
+  "section": "s1_week1",
+  "area": "isolation",
+  "workflow": "records",
+  "check": "facility A2 coordinator cannot open facility A's pregnancy (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-I02",
+  "section": "s1_week1",
+  "area": "isolation",
+  "workflow": "records",
+  "check": "organisation B cannot open the person or episode (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-I03",
+  "section": "s1_week1",
+  "area": "isolation",
+  "workflow": "records",
+  "check": "no-membership account cannot open the episode (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-I04",
+  "section": "s1_week1",
+  "area": "isolation",
+  "workflow": "records",
+  "check": "a malformed id is 404, not a 500",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-U01",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "view",
+  "check": "org admin reads the organisation audit view (paged)",
+  "status": "PASS",
+  "evidence": "HTTP 200, 38 events"
+ },
+ {
+  "id": "W1-U02",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "view",
+  "check": "registration and admin actions appear in the org audit",
+  "status": "PASS",
+  "evidence": "38 events, e.g. ['change_role', 'create', 'grant', 'list_staff', 'read', 'registration.create', 'registration.draft_list', 'registration.draft_read']"
+ },
+ {
+  "id": "W1-U03",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "privacy",
+  "check": "audit rows carry no synthetic names",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-U04",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "isolation",
+  "check": "organisation B's audit view shows none of organisation A's events",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-U05",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "isolation",
+  "check": "org B admin cannot open org A's audit (404)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-U06",
+  "section": "s1_week1",
+  "area": "audit",
+  "workflow": "append-only",
+  "check": "audit table is append-only for the app role (DB grants test) and holds rows",
+  "status": "PASS",
+  "evidence": "74 rows"
+ },
+ {
+  "id": "W1-O01",
+  "section": "s1_week1",
+  "area": "overview",
+  "workflow": "dashboards",
+  "check": "overview summary and trends load for a coordinator",
+  "status": "PASS",
+  "evidence": "200/200"
+ },
+ {
+  "id": "W1-O02",
+  "section": "s1_week1",
+  "area": "overview",
+  "workflow": "isolation",
+  "check": "org B trends show no organisation-A registrations",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "W1-O03",
+  "section": "s1_week1",
+  "area": "overview",
+  "workflow": "workload",
+  "check": "facility workload lists staff",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "W1-O04",
+  "section": "s1_week1",
+  "area": "overview",
+  "workflow": "isolation",
+  "check": "workload of another organisation's facility is 404",
+  "status": "PASS",
+  "evidence": ""
+ }
+]

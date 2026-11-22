@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UI-S01",
+  "section": "browser",
+  "area": "offline sync",
+  "workflow": "browser",
+  "check": "on reconnect the draft is sent automatically and marked 'Sent'",
+  "status": "PASS",
+  "evidence": "[{\"op\":\"18f1eb33-b6cc-4525-a4fd-be2fad2ca6ef\",\"owner\":\"bdf0f9e1-25ea-496c-a0a9-cdf3d73d134b\",\"state\":\"synced\",\"contact\":\"2ab14e32-91a6-46f3-971a-0799dd5b6a0f\",\"attempts\":2}]screenshots/S01-synced.png"
+ },
+ {
+  "id": "UI-S02",
+  "section": "browser",
+  "area": "offline sync",
+  "workflow": "browser",
+  "check": "'Send now' again does not resend a synced draft; the server shows ONE completed visit",
+  "status": "FAIL",
+  "evidence": "attempts=2 server=COMPLETED"
+ },
+ {
+  "id": "UI-S03",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "signing out with an unsent draft shows the warning, then deletes this user's local drafts",
+  "status": "FAIL",
+  "evidence": "unsent=1 warned=true left=1 dialog=\"1 visit draft(s) on this phone were not sent. Signing out deletes them. Cancel t\""
+ },
+ {
+  "id": "UI-S04",
+  "section": "browser",
+  "area": "offline",
+  "workflow": "browser",
+  "check": "the next user (ANM) on the same browser sees no drafts from the previous user",
+  "status": "FAIL",
+  "evidence": "screenshots/S04-next-user.png"
+ }
+]

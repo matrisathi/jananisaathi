@@ -1,0 +1,299 @@
+[
+ {
+  "id": "UI-A01",
+  "section": "browser",
+  "area": "login",
+  "workflow": "browser",
+  "check": "login page renders with username and password",
+  "status": "PASS",
+  "evidence": "screenshots/A01-login.png"
+ },
+ {
+  "id": "UI-A02",
+  "section": "browser",
+  "area": "login",
+  "workflow": "browser",
+  "check": "wrong password shows an error and stays on the login page",
+  "status": "PASS",
+  "evidence": "screenshots/A02-login-error.png"
+ },
+ {
+  "id": "UI-A03",
+  "section": "browser",
+  "area": "routing",
+  "workflow": "browser",
+  "check": "a protected page without a session redirects to sign-in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-A04",
+  "section": "browser",
+  "area": "login",
+  "workflow": "browser",
+  "check": "coordinator signs in through the UI",
+  "status": "PASS",
+  "evidence": "screenshots/A04-home.png"
+ },
+ {
+  "id": "UI-A05",
+  "section": "browser",
+  "area": "navigation",
+  "workflow": "browser",
+  "check": "navigation shows Week 1-5 pages (Today, Mothers, Children, Transfers, Field visits, Content)",
+  "status": "PASS",
+  "evidence": "DEVELOPMENT environment: synthetic data only. Not for real patients. | Skip to content | MatriSathi | Staff console |  | FACILITY | "
+ },
+ {
+  "id": "UI-B01",
+  "section": "browser",
+  "area": "mothers",
+  "workflow": "browser",
+  "check": "search by name finds the synthetic mother in the UI",
+  "status": "PASS",
+  "evidence": "screenshots/B01-search.png"
+ },
+ {
+  "id": "UI-B02",
+  "section": "browser",
+  "area": "pregnancy record",
+  "workflow": "browser",
+  "check": "pregnancy record opens with the mother's name and tabs",
+  "status": "PASS",
+  "evidence": "screenshots/B02-record.png"
+ },
+ {
+  "id": "UI-B03",
+  "section": "browser",
+  "area": "pregnancy record",
+  "workflow": "browser",
+  "check": "every record tab opens (registration, care, records, birth plan, birth and after, family, messages)",
+  "status": "PASS",
+  "evidence": "Registration, Visits & tasks, Reports & records, Birth plan, Birth and after, Family, Messages"
+ },
+ {
+  "id": "UI-B04",
+  "section": "browser",
+  "area": "care",
+  "workflow": "browser",
+  "check": "care tab shows the published placeholder plan, appointments and tasks from the API",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-B05",
+  "section": "browser",
+  "area": "records",
+  "workflow": "browser",
+  "check": "records tab shows the referral, report, prescription and observation created through the API",
+  "status": "PASS",
+  "evidence": "screenshots/B05-records.png"
+ },
+ {
+  "id": "UI-C00",
+  "section": "browser",
+  "area": "registration",
+  "workflow": "browser",
+  "check": "the wizard refuses to continue without the required 'How she came to us' and says so",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-C01",
+  "section": "browser",
+  "area": "registration",
+  "workflow": "browser",
+  "check": "a mother is registered end to end through the wizard UI (unknown age, no phone)",
+  "status": "PASS",
+  "evidence": "screenshots/C02-wizard-done.png"
+ },
+ {
+  "id": "UI-C02",
+  "section": "browser",
+  "area": "registration",
+  "workflow": "browser",
+  "check": "the UI-registered mother is persisted (API read-back)",
+  "status": "PASS",
+  "evidence": "HTTP 200"
+ },
+ {
+  "id": "UI-D01",
+  "section": "browser",
+  "area": "birth",
+  "workflow": "browser",
+  "check": "nurse-capable coordinator records twins in the 'Birth and after' tab (placeholder names); two child links appear",
+  "status": "PASS",
+  "evidence": "screenshots/D01-birth-twins.png"
+ },
+ {
+  "id": "UI-D02",
+  "section": "browser",
+  "area": "child",
+  "workflow": "browser",
+  "check": "child page opens as its own record (care / follow-up / discharge tabs)",
+  "status": "PASS",
+  "evidence": "screenshots/D02-child.png"
+ },
+ {
+  "id": "UI-D03",
+  "section": "browser",
+  "area": "child care",
+  "workflow": "browser",
+  "check": "raw measurement recorded through the UI; the form states there is no interpretation",
+  "status": "PASS",
+  "evidence": "screenshots/D03-measurement.png"
+ },
+ {
+  "id": "UI-D04",
+  "section": "browser",
+  "area": "roles",
+  "workflow": "browser",
+  "check": "a coordinator sees that only a clinician can record a discharge (no discharge form offered)",
+  "status": "PASS",
+  "evidence": "screenshots/D04-coordinator-discharge.png"
+ },
+ {
+  "id": "UI-E01",
+  "section": "browser",
+  "area": "roles",
+  "workflow": "browser",
+  "check": "doctor signs in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-E02",
+  "section": "browser",
+  "area": "roles",
+  "workflow": "browser",
+  "check": "doctor is offered 'Record discharge' on the child page",
+  "status": "PASS",
+  "evidence": "screenshots/E02-doctor-discharge.png"
+ },
+ {
+  "id": "UI-E03",
+  "section": "browser",
+  "area": "roles",
+  "workflow": "browser",
+  "check": "doctor is offered 'Approve a plan' on the child care tab",
+  "status": "PASS",
+  "evidence": "screenshots/E03-doctor-plan.png"
+ },
+ {
+  "id": "UI-E04",
+  "section": "browser",
+  "area": "content",
+  "workflow": "browser",
+  "check": "content page lists versions with lifecycle status",
+  "status": "PASS",
+  "evidence": "screenshots/E04-content.png"
+ },
+ {
+  "id": "UI-F01",
+  "section": "browser",
+  "area": "transfers",
+  "workflow": "browser",
+  "check": "facility A2 nurse signs in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-F02",
+  "section": "browser",
+  "area": "transfers",
+  "workflow": "browser",
+  "check": "transfers page renders the incoming list",
+  "status": "PASS",
+  "evidence": "screenshots/F02-transfers.png"
+ },
+ {
+  "id": "UI-F03",
+  "section": "browser",
+  "area": "isolation",
+  "workflow": "browser",
+  "check": "direct URL to another facility's record shows a not-found state (no data)",
+  "status": "PASS",
+  "evidence": "screenshots/F03-direct-url-denied.png"
+ },
+ {
+  "id": "UI-G01",
+  "section": "browser",
+  "area": "admin",
+  "workflow": "browser",
+  "check": "org admin signs in",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "UI-G02",
+  "section": "browser",
+  "area": "admin",
+  "workflow": "browser",
+  "check": "admin console lists staff and facilities",
+  "status": "PASS",
+  "evidence": "screenshots/G02-admin.png"
+ },
+ {
+  "id": "UI-G03",
+  "section": "browser",
+  "area": "pages",
+  "workflow": "browser",
+  "check": "/inbox renders without an error state",
+  "status": "PASS",
+  "evidence": "screenshots/UI-G03-inbox.png"
+ },
+ {
+  "id": "UI-G04",
+  "section": "browser",
+  "area": "pages",
+  "workflow": "browser",
+  "check": "/workload renders without an error state",
+  "status": "PASS",
+  "evidence": "screenshots/UI-G04-workload.png"
+ },
+ {
+  "id": "UI-G05",
+  "section": "browser",
+  "area": "pages",
+  "workflow": "browser",
+  "check": "/insights renders without an error state",
+  "status": "PASS",
+  "evidence": "screenshots/UI-G05-insights.png"
+ },
+ {
+  "id": "UI-G06",
+  "section": "browser",
+  "area": "pages",
+  "workflow": "browser",
+  "check": "/today renders without an error state",
+  "status": "PASS",
+  "evidence": "screenshots/UI-G06-today.png"
+ },
+ {
+  "id": "UI-G07",
+  "section": "browser",
+  "area": "pages",
+  "workflow": "browser",
+  "check": "/children renders without an error state",
+  "status": "PASS",
+  "evidence": "screenshots/UI-G07-children.png"
+ },
+ {
+  "id": "UI-H01",
+  "section": "browser",
+  "area": "responsive",
+  "workflow": "browser",
+  "check": "at 375px width the main pages have no horizontal page scroll",
+  "status": "PASS",
+  "evidence": "[[\"/today\",true],[\"/mothers\",true],[\"/children/d95e0856-3b96-4e7c-bfb1-63a335985a9d\",true],[\"/field-visits\",true]]"
+ },
+ {
+  "id": "UI-H02",
+  "section": "browser",
+  "area": "public",
+  "workflow": "browser",
+  "check": "public urgent-help page renders without sign-in",
+  "status": "PASS",
+  "evidence": "screenshots/H02-urgent-help.png"
+ }
+]

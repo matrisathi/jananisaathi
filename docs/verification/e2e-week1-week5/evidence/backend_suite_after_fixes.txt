@@ -1,0 +1,18 @@
+chunk 1 free_GB_before=1.06
+chunk 1 exit=0 seconds=1709 free_GB_after=1.78
+441 passed, 1 warning in 1707.01s (0:28:27)
+chunk 2 free_GB_before=1.81
+chunk 2 exit=0 seconds=251 free_GB_after=1.98
+154 passed, 1 warning in 248.52s (0:04:08)
+chunk 3 free_GB_before=2
+chunk 3 exit=0 seconds=176 free_GB_after=2.09
+89 passed, 1 warning in 174.60s (0:02:54)
+chunk 4 free_GB_before=2.08
+chunk 4 exit=0 seconds=385 free_GB_after=1.63
+118 passed, 1 warning in 383.64s (0:06:23)
+chunk 5 free_GB_before=1.63
+chunk 5 exit=0 seconds=154 free_GB_after=1.98
+47 passed, 1 warning in 152.52s (0:02:32)
+chunk 6 free_GB_before=1.98
+chunk 6 exit=0 seconds=21 free_GB_after=1.98
+6 passed, 1 warning in 20.00s
