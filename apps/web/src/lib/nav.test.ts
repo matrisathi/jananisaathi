@@ -15,7 +15,7 @@ describe("role-aware navigation", () => {
   it("shows every current page to every role", () => {
     for (const role of ["ASHA", "ANM", "NURSE", "COORDINATOR", "DOCTOR"]) {
       expect(navItemsFor(new Set([role]))).toEqual([...NAV_ITEMS]);
-      expect(navItemsFor(new Set([role])).map((i) => i.to)).toEqual(["/", "/today", "/inbox", "/mothers", "/workload", "/contacts", "/children", "/insights"]);
+      expect(navItemsFor(new Set([role])).map((i) => i.to)).toEqual(["/", "/today", "/inbox", "/mothers", "/workload", "/contacts", "/children", "/transfers", "/field-visits", "/content", "/insights"]);
     }
   });
 
@@ -44,6 +44,14 @@ describe("inbox", () => {
 
   it("replaces the sample-data messages preview", () => {
     expect(NAV_ITEMS.some((i) => i.to === "/messages")).toBe(false);
+  });
+});
+
+describe("children (SG4)", () => {
+  it("is a real work page backed by the API, no longer a sample-data preview", () => {
+    const children = NAV_ITEMS.find((i) => i.to === "/children");
+    expect(children?.group).toBe("work");
+    expect(children?.preview).toBeFalsy();
   });
 });
 

@@ -34,6 +34,9 @@ class DatingIn(BaseModel):
         # Unknown dating is recorded by not creating an entry at all.
         if self.lmp_date is None and self.edd is None:
             raise ValueError("give lmp_date or edd; if neither is known, record nothing")
+        # Same date-validity rule as registration (D16); verification campaign D-02.
+        if self.lmp_date is not None and self.lmp_date > date.today():
+            raise ValueError("last menstrual period cannot be in the future")
         return self
 
 
@@ -167,8 +170,11 @@ class RescheduleOut(BaseModel):
 
 class TaskOut(BaseModel):
     id: str
-    episode_id: str
+    # SG4: a task is about the mother's episode or one child (exactly one).
+    episode_id: str | None
+    child_id: str | None
     mother_full_name: str
+    subject_name: str
     name: str | None
     kind: str
     status: str

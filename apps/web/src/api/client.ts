@@ -153,7 +153,7 @@ async function requestBlob(path: string): Promise<Blob> {
   return res.blob();
 }
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const res = await sendAuthed(path, options);
 
   if (res.status === 204) {
@@ -339,8 +339,11 @@ export type ClosureReason =
 
 export interface CareTask {
   id: string;
-  episode_id: string;
+  /** A task is about the mother's pregnancy record or one child (SG4). */
+  episode_id: string | null;
+  child_id: string | null;
   mother_full_name: string;
+  subject_name: string;
   name: string | null;
   kind: string;
   status: TaskStatus;
@@ -358,7 +361,7 @@ export interface CareTask {
   version: number;
 }
 
-const post = <T>(path: string, body: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const post = <T>(path: string, body: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 export const careApi = {
   getDating: (episodeId: string) => request<DatingHistory>(`/pregnancy-episodes/${episodeId}/dating`),
@@ -1039,7 +1042,7 @@ export interface InboxSummary {
   failed_messages: number;
 }
 
-const put = <T>(path: string, body: unknown) => request<T>(path, { method: "PUT", body: JSON.stringify(body) });
+export const put = <T>(path: string, body: unknown) => request<T>(path, { method: "PUT", body: JSON.stringify(body) });
 
 export const messagingApi = {
   getPreferences: (personId: string) => request<ContactPreference>(`/people/${personId}/contact-preferences`),

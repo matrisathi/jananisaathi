@@ -69,8 +69,11 @@ function TaskRow({ task, showMother, invalidate }: { task: CareTask; showMother:
         <div className="min-w-0">
           <p className="font-semibold">{task.name ?? t(`care.task.kind${task.kind}`)}</p>
           {showMother && (
-            <Link to={`/episodes/${task.episode_id}`} className="inline-flex min-h-10 items-center gap-1 font-semibold text-brand">
-              {task.mother_full_name}
+            <Link
+              to={task.child_id ? `/children/${task.child_id}` : `/episodes/${task.episode_id}`}
+              className="inline-flex min-h-10 items-center gap-1 font-semibold text-brand"
+            >
+              {task.subject_name || task.mother_full_name}
               <ArrowRight aria-hidden className="size-4" />
             </Link>
           )}

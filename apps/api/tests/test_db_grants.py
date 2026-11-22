@@ -70,6 +70,28 @@ EXPECTED: dict[str, set[str]] = {
     "registration_draft": NO_DELETE,  # content cleared on completion, row kept
     # RELIABILITY-01: held delivery callbacks are deleted once applied or expired
     "pending_delivery_status": RW,
+    # SG4: per-subject events are superseded, lifted or closed, never deleted
+    "child": NO_DELETE,
+    "birth_event": NO_DELETE,
+    "birth_outcome": APPEND_ONLY,
+    "discharge": NO_DELETE,
+    "readmission": NO_DELETE,
+    "loss_report": NO_DELETE,
+    "message_pause": NO_DELETE,
+    "transfer": NO_DELETE,
+    "follow_up_contact": NO_DELETE,
+    "private_concern": NO_DELETE,
+    "family_planning_note": APPEND_ONLY,
+    # SG5 part 1: superseded, revoked, withdrawn or cancelled, never deleted
+    "child_plan": NO_DELETE,
+    "vaccine_dose": NO_DELETE,
+    "child_measurement": NO_DELETE,
+    "child_milestone": APPEND_ONLY,
+    "child_referral": NO_DELETE,
+    "guardian_link": NO_DELETE,
+    "content_version": NO_DELETE,
+    "sync_operation": APPEND_ONLY,
+    "sync_conflict": NO_DELETE,
 }
 
 

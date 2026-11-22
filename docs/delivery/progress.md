@@ -1,6 +1,6 @@
 # Progress log
 
-Last updated: 2026-11-07, SHA `1895994` (`main`). All Week 1 and Week 2 work was merged through PRs #1–#27, each with a green CI run; CI on `main` at `1895994` is green ([run 42380238581](https://github.com/matrisathi/jananisaathi/actions/runs/42380238581)).
+Last updated: 2026-11-21 (Weeks 4–5 built **at risk** on local branch `w4/sg4-sg5-part1` from `b29c48a`, uncommitted, not pushed; SG1–SG4 not accepted; see `docs/development/week4-week5/FINAL_STATUS.md`). Earlier: 2026-11-07, SHA `1895994` (`main`). All Week 1 and Week 2 work was merged through PRs #1–#27, each with a green CI run; CI on `main` at `1895994` is green ([run 42380238581](https://github.com/matrisathi/jananisaathi/actions/runs/42380238581)).
 
 **Dates:** Week 1 restarted on Mon 9 Nov 2026. Every tracker date shifts +1 week.
 Task IDs and planned hours come from `docs/delivery/CLAUDE_BUILD_PLAN.md`, Part H. The two-developer tracker workbook is updated by hand from this file.
@@ -59,22 +59,22 @@ Weeks 7–8 now fall in the holiday period. Agree the release-candidate date wit
 | W3-B2 | 3 | Dev B | Audio playback, contact preferences, opt-out, phone fallback | 6 | | Ready for review | | | | AT14 | `apps/web/src/components/messaging/ContactPreferencesPanel.tsx`, `AppointmentList.tsx` | | Preferences (consent, opt-out, language, safe hours, detail level, prefers call), message history, Send reminder, Call instead. Audio slot shows 'not yet approved' until D08. Branch `feat/d05-content-w3-messaging`, uncommitted. Built against the provider sandbox (D06 recommendation: Meta Cloud API); **gate Blocked: D06** — not yet run on the real provider with staff handsets, and a mock does not pass. |
 | W3-B3 | 3 | Dev B | Tests: duplicate webhook, failed send, opt-out, shared phone, bad file | 5 | | Ready for review | | | | P06, P07 | `docs/delivery/test-scripts/SG3.md`; `test_messaging_*.py` | | Automated tests plus manual scripts for consenting staff handsets, with the evidence rules. Branch `feat/d05-content-w3-messaging`, uncommitted. Built against the provider sandbox (D06 recommendation: Meta Cloud API); **gate Blocked: D06** — not yet run on the real provider with staff handsets, and a mock does not pass. |
 | W3-B4 | 3 | Dev B | Doctor packet: templates and audio | 1 | | Ready for review | | | | | `docs/review/M023-templates-audio.md` | | Ready to send to the doctor. Branch `feat/d05-content-w3-messaging`, uncommitted. Built against the provider sandbox (D06 recommendation: Meta Cloud API); **gate Blocked: D06** — not yet run on the real provider with staff handsets, and a mock does not pass. |
-| W4-A1 | 4 | Dev A | Birth, outcome and child data model | 5 | | Not started | | | | AT29 | | | |
-| W4-A2 | 4 | Dev A | Message pause and transfer concurrency design | 4 | | Not started | | | | | | | |
-| W4-A3 | 4 | Dev A | API: birth, twins, child linking, separate discharge | 6 | | Not started | | | | AT15, AT16 | | | |
-| W4-A4 | 4 | Dev A | API: loss pause, transfer, readmission | 5 | | Not started | | | | AT17, AT18 | | | |
-| W4-B1 | 4 | Dev B | Screens: birth, twins, child linking, separate discharge | 5 | | Not started | | | | | | | |
-| W4-B2 | 4 | Dev B | Screens: loss pause, transfer, readmission | 4 | | Not started | | | | | | | |
-| W4-B3 | 4 | Dev B | Postpartum and newborn follow-up; missed contacts | 7 | | Not started | | | | | | | |
-| W4-B4 | 4 | Dev B | Tests: twins, discharge, loss, transfer, queued messages | 4 | | Not started | | | | | | | |
-| W5-A1 | 5 | Dev A | Offline draft rules | 7 | | Not started | | | | AT20 | | | |
-| W5-A2 | 5 | Dev A | Child schedule, guardian, content withdrawal | 4 | | Not started | | | | | | | |
-| W5-A3 | 5 | Dev A | API: infancy and early childhood, vaccines, measurements | 5 | | Not started | | | | AT19 | | | |
-| W5-A4 | 5 | Dev A | API: guardian permissions; content publish and withdraw | 4 | | Not started | | | | AT21 | | | |
-| W5-B1 | 5 | Dev B | Screens: infancy, early childhood, vaccines, measurements | 6 | | Not started | | | | | | | |
-| W5-B2 | 5 | Dev B | Offline field drafts in the browser (PWA) | 8 | | Not started | | | | AT20, P16, P18 | | | |
-| W5-B3 | 5 | Dev B | Content publish/withdraw and guardian screens | 3 | | Not started | | | | | | | |
-| W5-B4 | 5 | Dev B | Low-end Android and weak-network tests | 4 | | Not started | | | | | | | |
+| W4-A1 | 4 | Dev A | Birth, outcome and child data model | 5 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT29 | `docs/development/week4-week5/` | | |
+| W4-A2 | 4 | Dev A | Message pause and transfer concurrency design | 4 | | Design written; awaiting human review | | | | | `docs/development/week4-week5/` | | |
+| W4-A3 | 4 | Dev A | API: birth, twins, child linking, separate discharge | 6 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT15, AT16 | `docs/development/week4-week5/` | | |
+| W4-A4 | 4 | Dev A | API: loss pause, transfer, readmission | 5 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT17, AT18 | `docs/development/week4-week5/` | | |
+| W4-B1 | 4 | Dev B | Screens: birth, twins, child linking, separate discharge | 5 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W4-B2 | 4 | Dev B | Screens: loss pause, transfer, readmission | 4 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W4-B3 | 4 | Dev B | Postpartum and newborn follow-up; missed contacts | 7 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W4-B4 | 4 | Dev B | Tests: twins, discharge, loss, transfer, queued messages | 4 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W5-A1 | 5 | Dev A | Offline draft rules | 7 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT20 | `docs/development/week4-week5/` | | |
+| W5-A2 | 5 | Dev A | Child schedule, guardian, content withdrawal | 4 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W5-A3 | 5 | Dev A | API: infancy and early childhood, vaccines, measurements | 5 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT19 | `docs/development/week4-week5/` | | |
+| W5-A4 | 5 | Dev A | API: guardian permissions; content publish and withdraw | 4 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT21 | `docs/development/week4-week5/` | | |
+| W5-B1 | 5 | Dev B | Screens: infancy, early childhood, vaccines, measurements | 6 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W5-B2 | 5 | Dev B | Offline field drafts in the browser (PWA) | 8 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | AT20, P16, P18 | `docs/development/week4-week5/` | | |
+| W5-B3 | 5 | Dev B | Content publish/withdraw and guardian screens | 3 | | Built at risk; not merged (local branch `w4/sg4-sg5-part1`, uncommitted) | | | | | `docs/development/week4-week5/` | | |
+| W5-B4 | 5 | Dev B | Low-end Android and weak-network tests | 4 | | Not started (needs a low-end Android device) | | | | | `docs/development/week4-week5/` | | |
 | W6-A1 | 6 | Dev A | Security review and requirement traceability | 6 | | Not started | | | | AT32 | | | |
 | W6-A2 | 6 | Dev A | Staging/production separation, backup and deploy plan | 5 | | Not started | | | | | | | |
 | W6-A3 | 6 | Dev A | API: privacy rights requests, audit views, safe exports | 5 | | Not started | | | | AT22 | | | |

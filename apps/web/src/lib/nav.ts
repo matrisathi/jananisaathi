@@ -1,4 +1,4 @@
-import { BarChart3, Baby, BookUser, Inbox, LayoutDashboard, ListChecks, ShieldCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, BarChart3, Baby, BookOpenCheck, BookUser, CloudUpload, Inbox, LayoutDashboard, ListChecks, ShieldCheck, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { Membership } from "../api/client";
 
 export type StaffRole = "ASHA" | "ANM" | "NURSE" | "COORDINATOR" | "DOCTOR";
@@ -28,7 +28,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { labelKey: "nav.mothersShort", to: "/mothers", icon: Users, group: "work", roles: ALL_ROLES },
   { labelKey: "nav.workload", to: "/workload", icon: UsersRound, group: "work", roles: ALL_ROLES },
   { labelKey: "nav.contacts", to: "/contacts", icon: BookUser, group: "network", roles: ALL_ROLES },
-  { labelKey: "nav.children", to: "/children", icon: Baby, group: "preview", roles: ALL_ROLES, preview: true },
+  { labelKey: "nav.children", to: "/children", icon: Baby, group: "work", roles: ALL_ROLES },
+  { labelKey: "nav.transfers", to: "/transfers", icon: ArrowRightLeft, group: "work", roles: ALL_ROLES },
+  { labelKey: "nav.fieldVisits", to: "/field-visits", icon: CloudUpload, group: "work", roles: ALL_ROLES },
+  { labelKey: "nav.content", to: "/content", icon: BookOpenCheck, group: "network", roles: ALL_ROLES },
   { labelKey: "nav.insights", to: "/insights", icon: BarChart3, group: "work", roles: ALL_ROLES },
 ];
 

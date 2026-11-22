@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Baby,
   ArrowLeft,
   CalendarCheck,
   ClipboardList,
@@ -21,6 +22,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { api, ApiError, type PregnancyEpisode } from "../api/client";
 import { Avatar } from "../components/Avatar";
 import { AppointmentList } from "../components/care/AppointmentList";
+import { PostpartumPanel } from "../components/birth/PostpartumPanel";
 import { BirthPlanPanel } from "../components/care/BirthPlanPanel";
 import { CarePlanPanel } from "../components/care/CarePlanPanel";
 import { DatingCard } from "../components/care/DatingCard";
@@ -52,8 +54,8 @@ const DATING_STATUS: Record<string, StatusKind> = {
   CLINICIAN_CONFIRMED: "confirmed",
 };
 
-type RecordTab = "overview" | "registration" | "care" | "records" | "birth" | "family" | "messages";
-const TABS: RecordTab[] = ["overview", "registration", "care", "records", "birth", "family", "messages"];
+type RecordTab = "overview" | "registration" | "care" | "records" | "birth" | "postpartum" | "family" | "messages";
+const TABS: RecordTab[] = ["overview", "registration", "care", "records", "birth", "postpartum", "family", "messages"];
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -186,6 +188,7 @@ export function PregnancyView() {
     { value: "care", label: t("episode.tab.care"), icon: CalendarCheck },
     { value: "records", label: t("episode.tab.records"), icon: FileStack },
     { value: "birth", label: t("episode.tab.birth"), icon: NotebookTabs },
+    { value: "postpartum", label: t("sg4.tab"), icon: Baby },
     { value: "family", label: t("episode.tab.family"), icon: HeartHandshake },
     { value: "messages", label: t("episode.tab.messages"), icon: MessageCircle },
   ];
@@ -378,6 +381,7 @@ export function PregnancyView() {
         )}
 
         {tab === "birth" && <BirthPlanPanel episodeId={e.id} facilityId={e.facility_id} isClinician={isClinician} />}
+        {tab === "postpartum" && <PostpartumPanel episodeId={e.id} facilityId={e.facility_id} motherName={e.mother_full_name} />}
         {tab === "family" && (
           <FamilyAccessPanel
             mother={mother.data}

@@ -1,12 +1,12 @@
-# Phase dashboard (updated 2026-11-07, SHA `1895994`)
+# Phase dashboard (updated 2026-11-21; Weeks 4–5 rows from local branch `w4/sg4-sg5-part1`, uncommitted. Other rows as of 2026-11-07, SHA `1895994`, and stale: SG2/SG3 progressed since; see `docs/integration/W1-W3_ACCEPTANCE_READINESS.md`)
 
 | Phase | Gate | Status | Dev A tasks accepted | Dev B tasks accepted | ATs pass / required | Pilot checks pass / required | Open decisions | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | 0 Foundation | SG0+SG1 | Ready for review: not passed | 0/6 | 0/8 | 4/5 (AT01–AT04 in CI) | 2/2 automated in CI; not on staging | D01 D02 D03 D04 D13 (decided by developer) D14 (approved by developer) D15 | AT05 needs the staging run; branch protection not applied; reviews pending |
 | 1 Pregnancy care | SG2 | Ready for review: not passed (started early) | 0/5 | 0/5 | 0/6 (AT06–AT10 green in CI; staging scripts not run) | 0/6 | D04 D05 D07 | No staging run; AT28 and P04 Blocked: D07; real template and wording wait for D05 |
 | 2 Messaging | SG3 | Not started | 0/4 | 0/4 | 0/4 | 0/2 | D06 D08 | Phase 1 gate; WhatsApp business verification lead time |
-| 3 Birth & postpartum | SG4 | Not started | 0/4 | 0/4 | 0/5 | 0/3 | — | Phase 2 gate |
-| 4 Child & field | SG5 interim | Not started | 0/4 | 0/4 | 0/3 | 0/4 | — | Phase 3 gate |
+| 3 Birth & postpartum | SG4 | Built at risk 2026-11-21; ready for review, not passed | 0/4 | 0/4 | 0/5 (AT15–AT18, AT29 pass in automated tests on synthetic data; AT17 simulated provider only) | 0/3 | G11 G12 M031 | Phase 2 gate not accepted; doctor and paediatric review (M031); live provider (D06) |
+| 4 Child & field | SG5 interim | Built at risk 2026-11-21 (user-authorised); ready for review | 0/4 | 0/4 | 0/3 (AT19–AT21 mechanics pass in automated tests; AT21 packages missing) | 0/4 | D07 M038 M039 | Phase 3 gate not accepted; device test (W5-B4); 12 content packages |
 | 5 MVP complete | SG5 | Not started | 0/4 | 0/4 | 0/28 | 0/1 | D09 D10 | Phase 4 check |
 | 6 Pilot readiness | SG6+SG7 | Not started | 0/6 | 0/6 | 0/32 | 0/6 | D11 D12 | Phase 5 gate; holiday dates |
 

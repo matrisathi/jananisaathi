@@ -38,6 +38,8 @@ export function countByKind(tasks: readonly CareTask[]): { kind: string; count: 
 /** Open tasks for one pregnancy record, in worklist order. */
 export interface MotherGroup {
   episodeId: string;
+  /** Link for the group: the pregnancy record, or a child's own record (SG4). */
+  href: string;
   mother: string;
   tasks: CareTask[];
 }
@@ -46,9 +48,15 @@ export interface MotherGroup {
 export function groupByMother(tasks: readonly CareTask[]): MotherGroup[] {
   const groups = new Map<string, MotherGroup>();
   for (const task of tasks) {
-    const g = groups.get(task.episode_id) ?? { episodeId: task.episode_id, mother: task.mother_full_name, tasks: [] };
+    const key = task.episode_id ?? `child:${task.child_id}`;
+    const g = groups.get(key) ?? {
+      episodeId: key,
+      href: task.episode_id ? `/episodes/${task.episode_id}?tab=care` : `/children/${task.child_id}`,
+      mother: task.subject_name || task.mother_full_name,
+      tasks: [],
+    };
     g.tasks.push(task);
-    groups.set(task.episode_id, g);
+    groups.set(key, g);
   }
   return [...groups.values()];
 }

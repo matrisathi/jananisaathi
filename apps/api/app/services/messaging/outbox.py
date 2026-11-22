@@ -33,6 +33,7 @@ from app.models.messaging import (
     DetailLevel,
     InboxItem,
     MessagePurpose,
+    MessageSubject,
     MessageTemplate,
     MessagingChannel,
     OutboxKind,
@@ -142,7 +143,22 @@ def enqueue_template(
     variables: dict[str, str],
     appointment: Appointment | None = None,
     send_after: datetime | None = None,
+    subject_kind: MessageSubject | None = None,
+    subject_episode_id: uuid.UUID | None = None,
+    subject_child_id: uuid.UUID | None = None,
 ) -> OutboxMessage:
+    """`subject_*` says what the message is about (SG4 loss pause). An
+    appointment reminder is about the pregnancy unless stated otherwise;
+    anything else defaults to the mother herself."""
+    from app.services import message_pause
+
+    if subject_kind is None:
+        if appointment is not None:
+            subject_kind, subject_episode_id = MessageSubject.PREGNANCY, appointment.episode_id
+        else:
+            subject_kind = MessageSubject.MOTHER
+    if message_pause.is_paused(db, subject_kind, subject_episode_id, subject_child_id):
+        raise EnqueueRefused("Messages about this are paused after a reported loss.")
     pref = _check_can_message(db, person)
     channel = channel_for(db, organization_id)
     if channel is None:
@@ -169,6 +185,9 @@ def enqueue_template(
         variables={name: variables[name] for name in template.variable_names},
         appointment_id=appointment.id if appointment else None,
         appointment_version=appointment.version if appointment else None,
+        subject_kind=subject_kind,
+        subject_episode_id=subject_episode_id,
+        subject_child_id=subject_child_id,
         status=OutboxStatus.QUEUED,
         attempts=0,
         next_attempt_at=send_after or now_utc(),
@@ -199,6 +218,7 @@ def enqueue_text(
         free_text=body,
         variables={},
         inbox_item_id=item.id,
+        subject_kind=MessageSubject.MOTHER,  # a staff member's own reply in her conversation
         status=OutboxStatus.QUEUED,
         attempts=0,
         next_attempt_at=now_utc(),
@@ -229,6 +249,19 @@ def _next_window_start(now: datetime, start_hour: int, end_hour: int) -> datetim
 
 
 def check_at_send_time(db: Session, msg: OutboxMessage, now: datetime) -> Decision:
+    from app.services import message_pause
+
+    # SG4 (T015): checked first, inside the worker's locked transaction.
+    paused = message_pause.paused_reason(db, msg)
+    if paused is not None:
+        return Decision("block", paused)
+    # SG5 (T017): a withdrawn or expired content version is never sent.
+    if msg.content_version_id is not None:
+        from app.services.content_service import content_block_reason
+
+        blocked = content_block_reason(db, msg.content_version_id, now)
+        if blocked is not None:
+            return Decision("block", blocked)
     pref = preference_for(db, msg.person_id)
     if pref is None or not pref.messaging_consent:
         return Decision("block", "NO_CONSENT")
@@ -276,6 +309,20 @@ def ensure_call_task(db: Session, msg: OutboxMessage, now: datetime) -> CareTask
     ).scalar_one_or_none()
     if existing is not None:
         return existing
+    owner = msg.owner_staff_user_id or msg.created_by_staff_user_id
+    if msg.subject_kind is MessageSubject.CHILD and msg.subject_child_id is not None:
+        child_task = CareTask(
+            child_id=msg.subject_child_id,
+            facility_id=msg.facility_id,
+            kind=TaskKind.CONTACT,
+            status=TaskStatus.ASSIGNED,
+            owner_staff_user_id=owner,
+            due_at=now + timedelta(days=1),
+            source_record_type="outbox_message",
+            source_record_id=msg.id,
+        )
+        db.add(child_task)
+        return child_task
     episode = db.execute(
         select(PregnancyEpisode).where(
             PregnancyEpisode.mother_person_id == msg.person_id,
@@ -284,7 +331,6 @@ def ensure_call_task(db: Session, msg: OutboxMessage, now: datetime) -> CareTask
     ).scalars().first()
     if episode is None:
         return None
-    owner = msg.owner_staff_user_id or msg.created_by_staff_user_id
     task = CareTask(
         episode_id=episode.id,
         facility_id=msg.facility_id,
@@ -586,9 +632,14 @@ NEEDS_FOLLOW_UP = (OutboxStatus.FAILED, OutboxStatus.UNKNOWN, OutboxStatus.BLOCK
 
 
 def open_failures_query(facility_ids: list[uuid.UUID]) -> Select[tuple[OutboxMessage]]:
-    """Failed, unknown or blocked messages nobody has resolved yet."""
+    """Failed, unknown or blocked messages nobody has resolved yet. Messages
+    held back by a loss pause are not failures to chase: they are listed
+    with the pause, never offered for a resend or a "call instead"."""
+    from app.services.message_pause import PAUSE_REASON
+
     return select(OutboxMessage).where(
         OutboxMessage.facility_id.in_(facility_ids),
         OutboxMessage.status.in_(NEEDS_FOLLOW_UP),
         OutboxMessage.resolved_at.is_(None),
+        or_(OutboxMessage.status_reason.is_(None), OutboxMessage.status_reason != PAUSE_REASON),
     )

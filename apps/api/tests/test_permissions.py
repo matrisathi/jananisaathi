@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.domain import permissions
-from app.domain.permissions import CLINICAL, CLINICAL_CARE, COORDINATION, EVERYDAY, ROLE_CAPABILITIES, Capability, capabilities_of, has_capability
+from app.domain.permissions import CLINICAL, CLINICAL_CARE, CONTENT_EDITING, COORDINATION, EVERYDAY, FACILITY_CARE, ROLE_CAPABILITIES, Capability, capabilities_of, has_capability
 from app.domain.transitions import CLINICIAN_ROLES, INVESTIGATION_TRANSITIONS, ClinicianOnlyError, check_transition
 from app.main import app
 from app.models.care import InvestigationStatus
@@ -30,14 +30,31 @@ def _client(username: str) -> TestClient:
 def test_table_reproduces_the_rules_in_force_before_it():
     """Only DOCTOR holds clinical capabilities; every role does everyday work.
     Since SG3, only COORDINATOR also triages the unlinked inbox (M018)."""
-    assert ROLE_CAPABILITIES["DOCTOR"] == CLINICAL | CLINICAL_CARE | EVERYDAY
-    assert ROLE_CAPABILITIES["COORDINATOR"] == EVERYDAY | COORDINATION
+    assert ROLE_CAPABILITIES["DOCTOR"] == CLINICAL | CLINICAL_CARE | FACILITY_CARE | CONTENT_EDITING | EVERYDAY
+    assert ROLE_CAPABILITIES["COORDINATOR"] == EVERYDAY | COORDINATION | FACILITY_CARE | CONTENT_EDITING
     # Registration redesign (15 Nov 2026): doctor, nurse and ANM record the
     # initial assessment and see sensitive results; only a doctor sets risk.
-    assert CLINICAL_CARE == {Capability.RECORD_INITIAL_ASSESSMENT, Capability.VIEW_SENSITIVE_RESULTS}
+    # SG4/SG5 (21 Nov 2026) add family-planning notes and dose verification.
+    assert CLINICAL_CARE == {
+        Capability.RECORD_INITIAL_ASSESSMENT,
+        Capability.VIEW_SENSITIVE_RESULTS,
+        Capability.RECORD_FAMILY_PLANNING_NOTE,
+        Capability.VERIFY_VACCINE_DOSE,
+    }
+    # Only clinicians decide discharge, confirm a loss, resume messages,
+    # record a readmission, approve a child plan or approve content.
+    for c in (
+        Capability.RECORD_DISCHARGE, Capability.CONFIRM_OUTCOME, Capability.LIFT_MESSAGE_PAUSE,
+        Capability.RECORD_READMISSION, Capability.APPROVE_CHILD_PLAN, Capability.APPROVE_CONTENT,
+    ):
+        assert c in CLINICAL
+    # An ASHA reports a loss and does follow-up, but does not record births,
+    # hand over records, read others' private concerns or verify guardians.
+    assert FACILITY_CARE.isdisjoint(ROLE_CAPABILITIES["ASHA"])
+    assert Capability.REPORT_LOSS in ROLE_CAPABILITIES["ASHA"]
     assert Capability.SET_RISK_STATUS in CLINICAL
     for role in ("NURSE", "ANM"):
-        assert ROLE_CAPABILITIES[role] == EVERYDAY | CLINICAL_CARE
+        assert ROLE_CAPABILITIES[role] == EVERYDAY | CLINICAL_CARE | FACILITY_CARE
     assert COORDINATION == {Capability.TRIAGE_UNLINKED_INBOX}
     assert ROLE_CAPABILITIES["ASHA"] == EVERYDAY
     assert CLINICIAN_ROLES == {"DOCTOR"}
@@ -76,11 +93,15 @@ def test_me_reports_capabilities_per_membership_and_admin_organisations(db_sessi
     make_org_admin(db_session, w.coordinator, w.org)
 
     me = _client(w.coordinator.username).get("/api/v1/auth/me").json()
-    assert me["memberships"][0]["capabilities"] == sorted(c.value for c in EVERYDAY | COORDINATION)
+    assert me["memberships"][0]["capabilities"] == sorted(
+        c.value for c in EVERYDAY | COORDINATION | FACILITY_CARE | CONTENT_EDITING
+    )
     assert me["admin_organizations"] == [{"id": str(w.org.id), "name": w.org.name}]
 
     doc = _client(w.doctor.username).get("/api/v1/auth/me").json()
-    assert set(doc["memberships"][0]["capabilities"]) == {c.value for c in CLINICAL | CLINICAL_CARE | EVERYDAY}
+    assert set(doc["memberships"][0]["capabilities"]) == {
+        c.value for c in CLINICAL | CLINICAL_CARE | FACILITY_CARE | CONTENT_EDITING | EVERYDAY
+    }
     assert doc["admin_organizations"] == []
 
 
@@ -143,4 +164,4 @@ def test_anm_role_can_be_granted_and_works_like_nurse(db_session):
     assert r.status_code == 201, r.text
     me = _client(anm.username).get("/api/v1/auth/me").json()
     assert me["memberships"][0]["role"] == "ANM"
-    assert set(me["memberships"][0]["capabilities"]) == {c.value for c in EVERYDAY | CLINICAL_CARE}
+    assert set(me["memberships"][0]["capabilities"]) == {c.value for c in EVERYDAY | CLINICAL_CARE | FACILITY_CARE}

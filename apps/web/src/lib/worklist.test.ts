@@ -5,7 +5,9 @@ import { countByKind, filterTasks, groupByMother, groupTasks, localISODate, pars
 const task = (id: string, over: Partial<CareTask> = {}): CareTask => ({
   id,
   episode_id: "e",
+  child_id: null,
   mother_full_name: "Synthetic Mother",
+  subject_name: "Synthetic Mother",
   name: null,
   kind: "CONTACT",
   status: "ASSIGNED",
@@ -85,5 +87,17 @@ describe("overview helpers", () => {
     expect(parseQuickFind("+91 98765-43210")).toEqual({ phone: "+919876543210" });
     expect(parseQuickFind("Sunita Devi")).toEqual({ full_name: "Sunita Devi" });
     expect(parseQuickFind("123")).toEqual({ full_name: "123" });
+  });
+});
+
+describe("child tasks (SG4)", () => {
+  it("group under the child's own record, never under the mother's", () => {
+    const mine = task("m1", { episode_id: "e1" });
+    const childTask = task("c1", { episode_id: null, child_id: "k1", subject_name: "Synthetic Baby A" });
+    const groups = groupByMother([mine, childTask]);
+    expect(groups.map((g) => [g.href, g.mother])).toEqual([
+      ["/episodes/e1?tab=care", "Synthetic Mother"],
+      ["/children/k1", "Synthetic Baby A"],
+    ]);
   });
 });

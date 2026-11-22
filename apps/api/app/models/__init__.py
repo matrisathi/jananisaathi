@@ -1,6 +1,30 @@
 from app.models.audit import AuditEvent
 from app.models.base import Base
+from app.models.birth import (
+    BirthEvent,
+    BirthOutcomeRecord,
+    Child,
+    Discharge,
+    FamilyPlanningNote,
+    FollowUpContact,
+    LossReport,
+    MessagePause,
+    PrivateConcern,
+    Readmission,
+    Transfer,
+)
 from app.models.birth_plan import BirthPlan
+from app.models.child_care import (
+    ChildMeasurement,
+    ChildMilestone,
+    ChildPlan,
+    ChildReferral,
+    ContentVersion,
+    GuardianLink,
+    SyncConflict,
+    SyncOperation,
+    VaccineDose,
+)
 from app.models.care import (
     Appointment,
     CarePlan,
@@ -98,4 +122,24 @@ __all__ = [
     "LabTest",
     "CareAssignment",
     "RegistrationDraft",
+    "Child",
+    "BirthEvent",
+    "BirthOutcomeRecord",
+    "Discharge",
+    "Readmission",
+    "LossReport",
+    "MessagePause",
+    "Transfer",
+    "FollowUpContact",
+    "PrivateConcern",
+    "FamilyPlanningNote",
+    "ChildPlan",
+    "VaccineDose",
+    "ChildMeasurement",
+    "ChildMilestone",
+    "ChildReferral",
+    "GuardianLink",
+    "ContentVersion",
+    "SyncOperation",
+    "SyncConflict",
 ]

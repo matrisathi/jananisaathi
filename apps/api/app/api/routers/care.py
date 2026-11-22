@@ -763,13 +763,20 @@ def _close_task(t: CareTask, outcome: TaskOutcome, reason: str) -> None:
 
 
 def _task_out(db: Session, t: CareTask) -> TaskOut:
-    episode = db.get(PregnancyEpisode, t.episode_id)
-    mother = db.get(Person, episode.mother_person_id) if episode else None
+    from app.models.birth import Child
+
+    child = db.get(Child, t.child_id) if t.child_id else None
+    episode = db.get(PregnancyEpisode, t.episode_id) if t.episode_id else None
+    mother_id = episode.mother_person_id if episode else (child.mother_person_id if child else None)
+    mother = db.get(Person, mother_id) if mother_id else None
+    child_person = db.get(Person, child.person_id) if child else None
     open_ = t.status in OPEN_TASK_STATES
     return TaskOut(
         id=str(t.id),
-        episode_id=str(t.episode_id),
+        episode_id=str(t.episode_id) if t.episode_id else None,
+        child_id=str(t.child_id) if t.child_id else None,
         mother_full_name=mother.full_name if mother else "",
+        subject_name=child_person.full_name if child_person else (mother.full_name if mother else ""),
         name=_item_name(db, t.template_item_id),
         kind=t.kind.value,
         status=t.status.value,

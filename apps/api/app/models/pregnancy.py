@@ -59,6 +59,9 @@ class PregnancyEpisode(Base, TimestampMixin):
         UUID(as_uuid=True), ForeignKey("staff_user.id"), nullable=False
     )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # SG5 (AT19): why the record was closed. Closure states are an open
+    # decision (G11); this is a recorded reason, never inferred.
+    closure_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     # Pregnancy details captured at registration (redesign). NULL on episodes
     # opened before it; required for new registrations by the API.

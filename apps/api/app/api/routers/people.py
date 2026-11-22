@@ -14,6 +14,7 @@ from app.core.deps import (
     require_facility_membership,
     roles_at_facility,
 )
+from app.api.routers.pregnancies import parse_id
 from app.api.routers.pregnancies import to_out as episode_to_out
 from app.domain.permissions import DENIED_MESSAGE, Capability, has_capability
 from app.models.audit import AuditOutcome
@@ -171,7 +172,7 @@ def create_person(
             return _to_out(db, staff, existing_person, _primary_contact(db, existing_person.id))
         claimed_row_id = result.idempotency_row_id
 
-    facility_id = uuid.UUID(body.facility_id)
+    facility_id = parse_id(body.facility_id)
     # Server-side ownership: the caller must hold an active membership at the
     # facility they're registering this person under, and that facility must
     # be active. facility_id is never trusted beyond that validation.
@@ -240,7 +241,7 @@ def get_person(
     db: Session = Depends(get_db),
     staff: StaffUser = Depends(get_current_staff),
 ) -> PersonOut:
-    person = db.get(Person, uuid.UUID(person_id))
+    person = db.get(Person, parse_id(person_id))
     if person is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
@@ -278,7 +279,7 @@ def list_person_episodes(
     """A mother's pregnancy episodes, newest first, so staff can continue her
     active one instead of opening another (D13). Same facility scoping as
     reading the person: a mother outside the caller's facilities is a 404."""
-    person = db.get(Person, uuid.UUID(person_id))
+    person = db.get(Person, parse_id(person_id))
     if person is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
@@ -323,7 +324,7 @@ def verify_contact(
     attestation, not a technical verification (no OTP in this slice) — who
     confirmed it and when is recorded as the evidence.
     """
-    person = db.get(Person, uuid.UUID(person_id))
+    person = db.get(Person, parse_id(person_id))
     if person is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
     require_facility_membership(db, staff, person.registering_facility_id)

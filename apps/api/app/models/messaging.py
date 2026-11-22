@@ -54,6 +54,17 @@ class MessagePurpose(str, enum.Enum):
     GENERAL = "GENERAL"
 
 
+class MessageSubject(str, enum.Enum):
+    """What a message is about (SG4 loss pause, decided 2026-11-21). The
+    recipient is always a person's phone; the subject decides which pause
+    applies. Messages about the mother's own care are never paused by a
+    pregnancy or child loss."""
+
+    PREGNANCY = "PREGNANCY"
+    MOTHER = "MOTHER"
+    CHILD = "CHILD"
+
+
 class DetailLevel(str, enum.Enum):
     # MINIMAL: nothing about the pregnancy or care, for shared phones.
     MINIMAL = "MINIMAL"
@@ -208,10 +219,17 @@ class OutboxMessage(Base, TimestampMixin):
     __table_args__ = (
         Index("ix_outbox_due", "status", "next_attempt_at"),
         Index("ix_outbox_person", "person_id", "created_at"),
+        Index("ix_outbox_subject_child", "subject_child_id", "status"),
+        Index("ix_outbox_subject_episode", "subject_episode_id", "status"),
         CheckConstraint(
             "(kind = 'TEMPLATE' AND template_id IS NOT NULL AND free_text IS NULL)"
             " OR (kind = 'TEXT' AND template_id IS NULL AND free_text IS NOT NULL)",
             name="ck_outbox_kind_content",
+        ),
+        CheckConstraint(
+            "(subject_kind <> 'CHILD' OR subject_child_id IS NOT NULL)"
+            " AND (subject_kind <> 'PREGNANCY' OR subject_episode_id IS NOT NULL)",
+            name="ck_outbox_subject_named",
         ),
     )
 
@@ -231,6 +249,15 @@ class OutboxMessage(Base, TimestampMixin):
     appointment_id: Mapped[uuid.UUID | None] = _fk("appointment.id", nullable=True)
     appointment_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     inbox_item_id: Mapped[uuid.UUID | None] = _fk("inbox_item.id", nullable=True)
+    subject_kind: Mapped[MessageSubject] = mapped_column(
+        Enum(MessageSubject, name="message_subject"), nullable=False, default=MessageSubject.MOTHER,
+        server_default="MOTHER",
+    )
+    subject_episode_id: Mapped[uuid.UUID | None] = _fk("pregnancy_episode.id", nullable=True)
+    subject_child_id: Mapped[uuid.UUID | None] = _fk("child.id", nullable=True)
+    # SG5 (T017): education content carried by this message; a withdrawn
+    # version is blocked at send time.
+    content_version_id: Mapped[uuid.UUID | None] = _fk("content_version.id", nullable=True)
     status: Mapped[OutboxStatus] = mapped_column(Enum(OutboxStatus, name="outbox_status"), nullable=False)
     status_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

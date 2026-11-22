@@ -42,6 +42,27 @@ class Capability(str, enum.Enum):
     # The unlinked queue shows messages from numbers nobody has confirmed yet,
     # so only coordinators see it and link items after an identity check (M018).
     TRIAGE_UNLINKED_INBOX = "TRIAGE_UNLINKED_INBOX"
+    # --- SG4 birth and early postpartum ---
+    RECORD_DISCHARGE = "RECORD_DISCHARGE"  # a clinician's discharge decision per subject (F023)
+    CONFIRM_OUTCOME = "CONFIRM_OUTCOME"  # confirm a reported loss and its source (F026)
+    RECORD_READMISSION = "RECORD_READMISSION"  # clinician-supplied readmission/special care (F028)
+    LIFT_MESSAGE_PAUSE = "LIFT_MESSAGE_PAUSE"  # resume messages after a loss pause (F026)
+    RECORD_FAMILY_PLANNING_NOTE = "RECORD_FAMILY_PLANNING_NOTE"  # record and read FP notes (W4-B3)
+    RECORD_BIRTH = "RECORD_BIRTH"  # birth event, outcomes, children (F021, F022)
+    REQUEST_TRANSFER = "REQUEST_TRANSFER"  # start, cancel, accept or decline a handover (F027)
+    VIEW_PRIVATE_CONCERNS = "VIEW_PRIVATE_CONCERNS"  # private concerns not owned by the caller (F025)
+    REPORT_LOSS = "REPORT_LOSS"  # report a loss: pauses messages at once (F026)
+    MANAGE_FOLLOW_UP = "MANAGE_FOLLOW_UP"  # postnatal/newborn contacts (F024)
+    RECORD_CONCERN = "RECORD_CONCERN"  # record a private concern and route it (F025)
+    # --- SG5 part 1 child care, offline drafts, content ---
+    APPROVE_CHILD_PLAN = "APPROVE_CHILD_PLAN"  # clinician-approved, versioned child plan (W5-A2)
+    VERIFY_VACCINE_DOSE = "VERIFY_VACCINE_DOSE"  # verify a dose's evidence (F029)
+    VERIFY_GUARDIAN = "VERIFY_GUARDIAN"  # verify, change or revoke guardian authority (F032)
+    APPROVE_CONTENT = "APPROVE_CONTENT"  # clinical approval and publishing (F034)
+    EDIT_CONTENT = "EDIT_CONTENT"  # prepare content versions (F034)
+    WITHDRAW_CONTENT = "WITHDRAW_CONTENT"  # withdraw a published version (F034)
+    RECORD_CHILD_CARE = "RECORD_CHILD_CARE"  # reported doses, raw measurements, milestones (F029-F031)
+    RESOLVE_SYNC_CONFLICT = "RESOLVE_SYNC_CONFLICT"  # decide on an offline draft that conflicted (T016)
 
 
 CLINICAL: frozenset[Capability] = frozenset(
@@ -54,21 +75,48 @@ CLINICAL: frozenset[Capability] = frozenset(
         Capability.CREATE_REFERRAL,
         Capability.CHOOSE_REFERRAL_SITE,
         Capability.SET_RISK_STATUS,
+        # SG4/SG5 (decided 2026-11-21 for the at-risk build; doctor review M031)
+        Capability.RECORD_DISCHARGE,
+        Capability.CONFIRM_OUTCOME,
+        Capability.RECORD_READMISSION,
+        Capability.LIFT_MESSAGE_PAUSE,
+        Capability.APPROVE_CHILD_PLAN,
+        Capability.APPROVE_CONTENT,
     }
 )
 CLINICAL_CARE: frozenset[Capability] = frozenset(
-    {Capability.RECORD_INITIAL_ASSESSMENT, Capability.VIEW_SENSITIVE_RESULTS}
+    {
+        Capability.RECORD_INITIAL_ASSESSMENT,
+        Capability.VIEW_SENSITIVE_RESULTS,
+        Capability.RECORD_FAMILY_PLANNING_NOTE,
+        Capability.VERIFY_VACCINE_DOSE,
+    }
 )
 COORDINATION: frozenset[Capability] = frozenset({Capability.TRIAGE_UNLINKED_INBOX})
-EVERYDAY: frozenset[Capability] = frozenset(Capability) - CLINICAL - COORDINATION - CLINICAL_CARE
+# Facility work that an ASHA does not do on her own: births, handovers,
+# reading private concerns routed to someone else, guardian verification.
+FACILITY_CARE: frozenset[Capability] = frozenset(
+    {
+        Capability.RECORD_BIRTH,
+        Capability.REQUEST_TRANSFER,
+        Capability.VIEW_PRIVATE_CONCERNS,
+        Capability.VERIFY_GUARDIAN,
+        Capability.RESOLVE_SYNC_CONFLICT,
+    }
+)
+# Content editors (F034): prepare and withdraw; only clinicians approve.
+CONTENT_EDITING: frozenset[Capability] = frozenset({Capability.EDIT_CONTENT, Capability.WITHDRAW_CONTENT})
+EVERYDAY: frozenset[Capability] = (
+    frozenset(Capability) - CLINICAL - COORDINATION - CLINICAL_CARE - FACILITY_CARE - CONTENT_EDITING
+)
 
 # Role -> capabilities. ANM starts identical to NURSE until the doctor answers
 # M008 question 9; ASHA keeps every everyday capability until questions 11-12.
 ROLE_CAPABILITIES: Mapping[str, frozenset[Capability]] = {
-    "DOCTOR": CLINICAL | CLINICAL_CARE | EVERYDAY,
-    "NURSE": CLINICAL_CARE | EVERYDAY,
-    "ANM": CLINICAL_CARE | EVERYDAY,
-    "COORDINATOR": EVERYDAY | COORDINATION,
+    "DOCTOR": CLINICAL | CLINICAL_CARE | FACILITY_CARE | CONTENT_EDITING | EVERYDAY,
+    "NURSE": CLINICAL_CARE | FACILITY_CARE | EVERYDAY,
+    "ANM": CLINICAL_CARE | FACILITY_CARE | EVERYDAY,
+    "COORDINATOR": EVERYDAY | COORDINATION | FACILITY_CARE | CONTENT_EDITING,
     "ASHA": EVERYDAY,
 }
 
@@ -87,6 +135,24 @@ DENIED_MESSAGE: Mapping[Capability, str] = {
     Capability.SET_RISK_STATUS: "Only a doctor can record the risk status.",
     Capability.RECORD_INITIAL_ASSESSMENT: "Only a doctor, nurse or ANM can record the clinical assessment.",
     Capability.VIEW_SENSITIVE_RESULTS: "Only a doctor, nurse or ANM can see these results.",
+    Capability.RECORD_DISCHARGE: "Only a clinician can record a discharge decision.",
+    Capability.CONFIRM_OUTCOME: "Only a clinician can confirm the outcome.",
+    Capability.LIFT_MESSAGE_PAUSE: "Only a clinician can resume messages after a reported loss.",
+    Capability.RECORD_FAMILY_PLANNING_NOTE: "Only a doctor, nurse or ANM can record or see family-planning notes.",
+    Capability.VERIFY_VACCINE_DOSE: "Only a doctor, nurse or ANM can verify a dose.",
+    Capability.RECORD_BIRTH: "Your role cannot record a birth.",
+    Capability.REQUEST_TRANSFER: "Your role cannot hand over records to another facility.",
+    Capability.VIEW_PRIVATE_CONCERNS: "Only the assigned person, a coordinator or a clinician can see private concerns.",
+    Capability.VERIFY_GUARDIAN: "Your role cannot verify guardians.",
+    Capability.EDIT_CONTENT: "Your role cannot prepare content.",
+    Capability.WITHDRAW_CONTENT: "Your role cannot withdraw content.",
+    Capability.APPROVE_CONTENT: "Only a clinician can approve and publish content.",
+    Capability.APPROVE_CHILD_PLAN: "Only a clinician can approve the child's plan.",
+    Capability.REPORT_LOSS: "Your role cannot report a loss.",
+    Capability.MANAGE_FOLLOW_UP: "Your role cannot plan or record follow-up contacts.",
+    Capability.RECORD_CONCERN: "Your role cannot record a private concern.",
+    Capability.RECORD_CHILD_CARE: "Your role cannot record child care.",
+    Capability.RESOLVE_SYNC_CONFLICT: "Only a coordinator or clinician can resolve a conflicting offline draft.",
 }
 
 

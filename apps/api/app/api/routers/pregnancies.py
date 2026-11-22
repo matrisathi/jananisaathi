@@ -20,6 +20,15 @@ from app.models.staff import StaffUser
 from app.schemas.pregnancy import PregnancyEpisodeCreate, PregnancyEpisodeOut
 from app.services import audit_service, idempotency_service
 
+def parse_id(value: str) -> uuid.UUID:
+    """A malformed id is treated like a missing record: 404, never a 500
+    (verification campaign D-01; same convention as the other routers)."""
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found") from None
+
+
 router = APIRouter(prefix="/pregnancy-episodes", tags=["pregnancies"])
 _ENDPOINT = "create_pregnancy_episode"
 
@@ -102,7 +111,7 @@ def create_pregnancy_episode(
             return to_out(existing_episode, mother.full_name if mother else "")
         claimed_row_id = result.idempotency_row_id
 
-    person = db.get(Person, uuid.UUID(body.person_id))
+    person = db.get(Person, parse_id(body.person_id))
     if person is None:
         audit_service.record_event(
             actor_staff_user_id=staff.id,
@@ -194,7 +203,7 @@ def get_pregnancy_episode(
     db: Session = Depends(get_db),
     staff: StaffUser = Depends(get_current_staff),
 ) -> PregnancyEpisodeOut:
-    episode = db.get(PregnancyEpisode, uuid.UUID(episode_id))
+    episode = db.get(PregnancyEpisode, parse_id(episode_id))
     if episode is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 

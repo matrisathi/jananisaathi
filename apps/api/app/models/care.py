@@ -215,6 +215,7 @@ class TaskKind(str, enum.Enum):
     HELP_REQUEST = "HELP_REQUEST"
     REVIEW_WORK = "REVIEW_WORK"
     PLAN_ITEM = "PLAN_ITEM"
+    MISSED_CONTACT = "MISSED_CONTACT"  # SG4: a missed postnatal/newborn contact
 
 
 class TaskOutcome(str, enum.Enum):
@@ -248,10 +249,20 @@ class CareTask(Base, TimestampMixin):
             unique=True,
             postgresql_where=text("kind = 'FOLLOW_UP_MISSED_VISIT'"),
         ),
+        # SG4 (T014): a task is about the mother's episode or one child, never both.
+        CheckConstraint("num_nonnulls(episode_id, child_id) = 1", name="ck_care_task_one_subject"),
+        # A missed postnatal/newborn contact creates exactly one follow-up task.
+        Index(
+            "uq_care_task_one_per_missed_contact",
+            "source_record_id",
+            unique=True,
+            postgresql_where=text("kind = 'MISSED_CONTACT'"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
-    episode_id: Mapped[uuid.UUID] = _fk("pregnancy_episode.id")
+    episode_id: Mapped[uuid.UUID | None] = _fk("pregnancy_episode.id", nullable=True)
+    child_id: Mapped[uuid.UUID | None] = _fk("child.id", nullable=True)
     facility_id: Mapped[uuid.UUID] = _fk("facility.id")
     kind: Mapped[TaskKind] = mapped_column(Enum(TaskKind, name="task_kind"), nullable=False)
     status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus, name="task_status"), nullable=False)

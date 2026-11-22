@@ -6,8 +6,11 @@ from pydantic import ValidationError
 from app.api.routers import (
     admin,
     auth,
+    birth,
     care,
     caregivers,
+    child_care,
+    content,
     files,
     inbox,
     messaging,
@@ -18,6 +21,7 @@ from app.api.routers import (
     public,
     records,
     registration,
+    sync,
     webhooks,
     work,
 )
@@ -62,6 +66,10 @@ api_v1.include_router(records.router)
 api_v1.include_router(next_step.router)
 api_v1.include_router(overview.router)
 api_v1.include_router(caregivers.router)
+api_v1.include_router(birth.router)
+api_v1.include_router(child_care.router)
+api_v1.include_router(content.router)
+api_v1.include_router(sync.router)
 api_v1.include_router(work.router)
 api_v1.include_router(public.router)
 api_v1.include_router(registration.router)

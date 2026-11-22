@@ -8,6 +8,8 @@ import { EnvBanner } from "./components/EnvBanner";
 import { PageState } from "./components/PageState";
 import { Button } from "./components/ui/button";
 import { ToastProvider } from "./components/ui/toast";
+import i18n from "./i18n";
+import { draftStore, unsent } from "./lib/offline/drafts";
 import { queryClient } from "./lib/queryClient";
 import { BirthPlanPrint } from "./pages/BirthPlanPrint";
 import { Overview } from "./pages/Overview";
@@ -24,7 +26,11 @@ import { SessionContext, useSession, type SessionState } from "./state/session";
 const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
 const Inbox = lazy(() => import("./pages/Inbox").then((m) => ({ default: m.Inbox })));
 const InboxItemPage = lazy(() => import("./pages/InboxItem").then((m) => ({ default: m.InboxItemPage })));
-const Children = lazy(() => import("./pages/preview/Children").then((m) => ({ default: m.Children })));
+const ChildrenPage = lazy(() => import("./pages/ChildrenPage").then((m) => ({ default: m.ChildrenPage })));
+const ChildView = lazy(() => import("./pages/ChildView").then((m) => ({ default: m.ChildView })));
+const Transfers = lazy(() => import("./pages/Transfers").then((m) => ({ default: m.Transfers })));
+const FieldVisits = lazy(() => import("./pages/FieldVisits").then((m) => ({ default: m.FieldVisits })));
+const ContentPage = lazy(() => import("./pages/ContentPage").then((m) => ({ default: m.ContentPage })));
 const Insights = lazy(() => import("./pages/Insights").then((m) => ({ default: m.Insights })));
 const Admin = lazy(() => import("./pages/admin/Admin").then((m) => ({ default: m.Admin })));
 const Workload = lazy(() => import("./pages/Workload").then((m) => ({ default: m.Workload })));
@@ -83,11 +89,19 @@ function SessionRoot({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // W5-B2 (AT20): this user's offline drafts are deleted on sign-out; unsent
+    // ones only after an explicit warning (they are never silently lost).
+    if (staff) {
+      const store = draftStore();
+      const pending = unsent(await store.listDrafts(staff.id).catch(() => []));
+      if (pending.length > 0 && !window.confirm(i18n.t("sg5.offline.signOutWarning", { count: pending.length }))) return;
+      await store.clearOwner(staff.id).catch(() => undefined);
+    }
     signingOutRef.current = true;
     await api.logout().catch(() => undefined);
     signingOutRef.current = false;
     setStaff(null);
-  }, [setStaff]);
+  }, [setStaff, staff]);
 
   const value = useMemo<SessionState>(
     () => ({ staff, setStaff, sessionEnded, signOut }),
@@ -187,7 +201,11 @@ export function App() {
                       <Route path="episodes/:episodeId" element={<PregnancyView />} />
                       <Route path="episodes/:episodeId/next-step" element={<NextStep />} />
                       {/* Previews on sample data; each screen is labelled as such. */}
-                      <Route path="children" element={<Lazy><Children /></Lazy>} />
+                      <Route path="children" element={<Lazy><ChildrenPage /></Lazy>} />
+                      <Route path="children/:childId" element={<Lazy><ChildView /></Lazy>} />
+                      <Route path="transfers" element={<Lazy><Transfers /></Lazy>} />
+                      <Route path="field-visits" element={<Lazy><FieldVisits /></Lazy>} />
+                      <Route path="content" element={<Lazy><ContentPage /></Lazy>} />
                       <Route path="insights" element={<Lazy><Insights /></Lazy>} />
                     </Route>
                     {/* Printable page: signed in, but without the app header. */}

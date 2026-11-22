@@ -144,7 +144,7 @@ function UpNext({ groups }: { groups: MotherGroup[] }) {
         return (
           <li key={g.episodeId} className="py-3 first:pt-0 last:pb-0">
             <Link
-              to={`/episodes/${g.episodeId}?tab=care`}
+              to={g.href}
               className="group inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand"
             >
               {g.mother}
@@ -158,7 +158,7 @@ function UpNext({ groups }: { groups: MotherGroup[] }) {
             </ul>
             {extra > 0 && (
               <Link
-                to={`/episodes/${g.episodeId}?tab=care`}
+                to={g.href}
                 className="mt-1 inline-block pl-3.5 text-sm font-semibold text-brand hover:text-brand-strong"
               >
                 {t("overview.moreTasks", { count: extra })}
